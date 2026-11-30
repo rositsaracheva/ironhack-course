@@ -50,7 +50,7 @@ st.markdown(
     """
     <style>
       .block-container {
-        padding-top: 1.1rem;
+        padding-top: 2.8rem;
         padding-bottom: 2.5rem;
         max-width: 1120px;
       }

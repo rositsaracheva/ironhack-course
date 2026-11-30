@@ -1,0 +1,77 @@
+{
+  "name": "Part 7 - Job Market End-to-End Lakehouse Pipeline",
+  "description": "Daily scheduled serverless DAG: Bronze Ingest -> Silver Clean & Enrich -> Gold Star Schema -> 12-Check Data Quality Gate -> SwipeHire Match Engine",
+  "performance_target": "STANDARD",
+  "max_concurrent_runs": 1,
+  "schedule": {
+    "quartz_cron_expression": "0 0 7 * * ?",
+    "timezone_id": "Europe/Madrid",
+    "pause_status": "UNPAUSED"
+  },
+  "tasks": [
+    {
+      "task_key": "01_bronze_ingest",
+      "description": "Load raw NiFi JSON snapshots from Unity Catalog Volume into 4 lossless Bronze Delta tables",
+      "notebook_task": {
+        "notebook_path": "/Users/rosisaracheva@gmail.com/Job_Market_Project/Part 2 - Step 1 - Bronze Ingest",
+        "source": "WORKSPACE"
+      },
+      "max_retries": 1,
+      "min_retry_interval_millis": 15000
+    },
+    {
+      "task_key": "02_silver_transform",
+      "description": "Clean HTML, derive work_mode (remote/hybrid/on-site), normalise EUR salaries, extract 50+ skills, and deduplicate into Silver",
+      "depends_on": [
+        { "task_key": "01_bronze_ingest" }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Users/rosisaracheva@gmail.com/Job_Market_Project/Part 2 - Step 2 - Silver Clean and Enrich",
+        "source": "WORKSPACE"
+      },
+      "max_retries": 1,
+      "min_retry_interval_millis": 15000
+    },
+    {
+      "task_key": "03_gold_star_schema",
+      "description": "Model Kimball Star Schema (4 dimensions, fact table, skill bridge) and pre-computed analytics marts in Gold",
+      "depends_on": [
+        { "task_key": "02_silver_transform" }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Users/rosisaracheva@gmail.com/Job_Market_Project/Part 3 - Step 1 - Gold Star Schema",
+        "source": "WORKSPACE"
+      },
+      "max_retries": 1,
+      "min_retry_interval_millis": 15000
+    },
+    {
+      "task_key": "04_data_quality_gate",
+      "description": "Run 12 automated DQ & referential integrity checks; raises error to block downstream Match Engine if any check FAILS",
+      "depends_on": [
+        { "task_key": "03_gold_star_schema" }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Users/rosisaracheva@gmail.com/Job_Market_Project/Part 3 - Step 2 - Data Quality Checks",
+        "source": "WORKSPACE"
+      }
+    },
+    {
+      "task_key": "05_match_engine",
+      "description": "Refresh candidate profiles and 100-point explainable SwipeHire match scores after passing the Data Quality Gate",
+      "depends_on": [
+        { "task_key": "04_data_quality_gate" }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Users/rosisaracheva@gmail.com/Job_Market_Project/Part 5 - Step 1 - Candidates and Match Engine",
+        "source": "WORKSPACE"
+      },
+      "max_retries": 1,
+      "min_retry_interval_millis": 15000
+    }
+  ]
+}

@@ -1,9 +1,10 @@
 # Job Market Analytics Pipeline for Data Engineers — "SwipeHire"
 
-[![Launch SwipeHire App](https://img.shields.io/badge/🔥_Launch_SwipeHire_App-Databricks_Apps-E11D48?style=for-the-badge)](https://swipehire-job-market-7474645737278966.aws.databricksapps.com)
+[![Try SwipeHire on Phone (Public, No Login)](https://img.shields.io/badge/📱_Try_SwipeHire_Public_App-No_Login_Needed-10B981?style=for-the-badge)](https://swipehire-rosi.streamlit.app)
+[![Launch SwipeHire (Databricks)](https://img.shields.io/badge/🔥_Launch_SwipeHire_App-Databricks_Apps-E11D48?style=for-the-badge)](https://swipehire-job-market-7474645737278966.aws.databricksapps.com)
 [![Open Live AI/BI Dashboard](https://img.shields.io/badge/📊_Open_Live_Dashboard-Databricks_AI%2FBI-0072B2?style=for-the-badge)](https://dbc-9044289c-3f13.cloud.databricks.com/dashboardsv3/01f1ecd13a9c10f599071f1099278752/published?o=7474645737278966)
 [![View Dashboard Screenshots](https://img.shields.io/badge/🖼️_Dashboard_Previews-Part_4_Gallery-009E73?style=for-the-badge)](./Part%204%20-%20Dashboard/README.md#screenshots)
-![Pipeline Status](https://img.shields.io/badge/Data_Quality-12%2F12_PASS-10B981?style=for-the-badge)
+![Pipeline Status](https://img.shields.io/badge/Data_Quality-12%2F12_PASS-0F766E?style=for-the-badge)
 
 This is my final project for the IronHack Data Engineering course. I am building an end-to-end data pipeline that collects **job postings worldwide (remote, hybrid, and on-site)**, cleans and models them, and then uses them in two ways:
 
@@ -23,10 +24,18 @@ This is my final project for the IronHack Data Engineering course. I am building
 | 3 | [Part 3 - Gold and Data Quality](./Part%203%20-%20Gold%20and%20Data%20Quality) | Star schema in Gold (8 tables) and 12 automated data quality checks (`12/12 PASS`) | Day 1 | ✅ Complete |
 | 4 | [Part 4 - Dashboard](./Part%204%20-%20Dashboard) | First version of the analytics dashboard (3-page Databricks AI/BI Dashboard, published live) | Day 2 | ✅ Complete |
 | 5 | [Part 5 - Match Engine](./Part%205%20-%20Match%20Engine) | 31 candidate profiles (my profile + 30 synthetic) and 100-point explainable match engine (1,860 ranked pairs) | Day 2 | ✅ Complete |
-| 6 | [Part 6 - SwipeHire App](./Part%206%20-%20SwipeHire%20App) | The Tinder-style swipe app for job seekers and recruiters (Databricks App) | Day 3 | 🟡 In progress |
-| 7 | [Part 7 - Orchestration and Final Docs](./Part%207%20-%20Orchestration%20and%20Final%20Docs) | Scheduled jobs, final README, screenshots and demo | Day 3 | ⚪ Not started |
+| 6 | [Part 6 - SwipeHire App](./Part%206%20-%20SwipeHire%20App) | Mobile-ready Tinder-style swipe app live on **Databricks Apps** + **Public Zero-Login Phone App** (`swipehire-rosi.streamlit.app`) | Day 3 | ✅ Complete |
+| 7 | [Part 7 - Orchestration and Final Docs](./Part%207%20-%20Orchestration%20and%20Final%20Docs) | Daily 5-task Serverless Databricks Job DAG (with Data Quality Gate — verified green run!) & final portfolio docs | Day 3 | ✅ Complete |
 
 Inside each Part, files live in a folder named after the step (e.g. `Step 3 - Databricks Layers`), and the Part's own README has a table that says which file belongs to which step. Screenshots go in the `images/` folder of the Part.
+
+## Key Results at a Glance
+
+- **4 live APIs ingested via Apache NiFi (Docker):** 503 raw job postings → **499 unique deduplicated jobs** (`217` remote, `28` hybrid, `254` on-site; **118 Data Roles**).
+- **Skill extraction:** **54 distinct technical skills** extracted (**1,270** job-skill links), topped by `Python (70)`, `SQL (58)`, `LLMs / GenAI (49)`, `ETL / ELT (46)`, `dbt (36)`, `AWS (28)`, `Snowflake (27)`, `Apache Spark (24)`, and `Databricks (23)`.
+- **Kimball Star Schema + Observability:** **13 managed Gold Delta tables** (`dim_company`, `dim_location`, `dim_skill`, `dim_date`, `dim_candidate`, `fact_job_posting`, `fact_job_candidate_match`, `bridge_job_skill`, `agg_skill_demand`, `agg_skill_cooccurrence`, `dq_pipeline_health`, `dq_layer_summary`, `app_swipes`).
+- **Automated Data Quality Gate:** **12/12 checks PASSED (100%)** wired directly into the daily 5-task Serverless Databricks Job DAG (`07:00 Europe/Madrid`).
+- **Two Data Products:** a published **3-page Databricks AI/BI Dashboard** AND **SwipeHire** (live on **Databricks Apps** + public zero-login phone mirror at **https://swipehire-rosi.streamlit.app**).
 
 ## 2. Tools I am using and why
 
