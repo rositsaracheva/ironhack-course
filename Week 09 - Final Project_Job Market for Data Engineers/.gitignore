@@ -1,0 +1,11 @@
+# keep secrets and local data out of Git
+.env
+*.pem
+.databrickscfg
+**/data/raw/*
+**/data/landing/*
+!**/data/raw/.gitkeep
+!**/data/landing/.gitkeep
+.DS_Store
+__pycache__/
+.venv/

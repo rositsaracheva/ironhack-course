@@ -1,0 +1,55 @@
+# ==============================================================================
+# Part 1 - Step 5: Apache NiFi for my Job Market final project (Docker)
+# ==============================================================================
+# I set a fixed project name, so Docker always names my network and volume
+# "jobmarket-nifi_..." even if I move this folder somewhere else later.
+name: jobmarket-nifi
+
+# I use this Docker Compose file to run a separate NiFi just for this project,
+# so my Day 03 NiFi setup stays untouched. NiFi will call the remote job APIs
+# and save the raw JSON files into the ./data folder on my Mac.
+
+services:
+  # I define the NiFi service for this project
+  nifi:
+    # I use the same official Apache NiFi image I used in Week 08
+    image: apache/nifi:latest
+
+    # I give the container a project-specific name so it never clashes with my old "nifi" container
+    container_name: nifi-jobmarket
+
+    # I map port 8444 on my Mac to port 8444 inside the container, because my old NiFi
+    # already uses 8443. I open the interface at https://localhost:8444/nifi
+    ports:
+      - "8444:8444"
+
+    environment:
+      # I tell NiFi to listen for HTTPS on port 8444 inside the container
+      - NIFI_WEB_HTTPS_PORT=8444
+
+      # I bind NiFi to 0.0.0.0 so Docker can forward requests from my Mac into the container
+      - NIFI_WEB_HTTPS_HOST=0.0.0.0
+
+      # I tell NiFi that requests coming from localhost:8444 are safe (avoids "Invalid Host Header")
+      - NIFI_WEB_PROXY_HOST=localhost:8444
+
+      # I read my login username from my local .env file so credentials never go to GitHub
+      - SINGLE_USER_CREDENTIALS_USERNAME=${NIFI_USERNAME}
+
+      # I read my password from .env too (NiFi needs at least 12 characters)
+      - SINGLE_USER_CREDENTIALS_PASSWORD=${NIFI_PASSWORD}
+
+    volumes:
+      # I share my local ./data folder with the container. NiFi writes the raw API files
+      # to /opt/nifi/nifi-current/data/raw, and I can see them on my Mac in Step 5 - NiFi Docker Setup/data/raw
+      - ./data:/opt/nifi/nifi-current/data
+
+      # I keep my NiFi flows safe in a Docker-managed volume, so I don't lose them when I stop NiFi
+      - nifi_jobmarket_state:/opt/nifi/nifi-current/state
+
+    # I restart NiFi automatically unless I stop it myself
+    restart: unless-stopped
+
+# I declare the named Docker volume used above
+volumes:
+  nifi_jobmarket_state:

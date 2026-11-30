@@ -1,0 +1,1364 @@
+{
+    "encodingVersion": {
+        "majorVersion": 2,
+        "minorVersion": 0
+    },
+    "maxTimerDrivenThreadCount": 10,
+    "registries": [],
+    "parameterContexts": [],
+    "parameterProviders": [],
+    "controllerServices": [],
+    "reportingTasks": [],
+    "flowAnalysisRules": [],
+    "connectors": [],
+    "rootGroup": {
+        "identifier": "64291874-10c3-3a28-80ea-e9a3b1ae672a",
+        "instanceIdentifier": "2c263342-01a2-1000-bc62-544c38789acd",
+        "name": "NiFi Flow",
+        "comments": "",
+        "position": {
+            "x": 0.0,
+            "y": 0.0
+        },
+        "processGroups": [
+            {
+                "identifier": "2c6d9fa6-01a2-1000-55a5-33ba49c9e1ac",
+                "instanceIdentifier": "e4d27cc7-3373-38a8-e338-68f1651f6ca4",
+                "name": "Part 1 - Ingestion - Himalayas",
+                "comments": "",
+                "position": {
+                    "x": 832.0,
+                    "y": 288.0
+                },
+                "processGroups": [],
+                "remoteProcessGroups": [],
+                "processors": [
+                    {
+                        "identifier": "2c6d9fa8-01a2-1000-a3a7-e65a0ad32cd0",
+                        "instanceIdentifier": "2920654f-1730-3856-b060-501635ec86ae",
+                        "name": "GenerateFlowFile",
+                        "comments": "",
+                        "position": {
+                            "x": 472.0,
+                            "y": -104.0
+                        },
+                        "type": "org.apache.nifi.processors.standard.GenerateFlowFile",
+                        "bundle": {
+                            "group": "org.apache.nifi",
+                            "artifact": "nifi-standard-nar",
+                            "version": "2.12.0"
+                        },
+                        "properties": {
+                            "File Size": "0B",
+                            "Batch Size": "1",
+                            "Unique FlowFiles": "false",
+                            "Character Set": "UTF-8",
+                            "Data Format": "Text"
+                        },
+                        "propertyDescriptors": {},
+                        "style": {},
+                        "schedulingPeriod": "1 hour",
+                        "schedulingStrategy": "TIMER_DRIVEN",
+                        "executionNode": "ALL",
+                        "penaltyDuration": "30 sec",
+                        "yieldDuration": "1 sec",
+                        "bulletinLevel": "WARN",
+                        "runDurationMillis": 0,
+                        "concurrentlySchedulableTaskCount": 1,
+                        "autoTerminatedRelationships": [],
+                        "scheduledState": "ENABLED",
+                        "retryCount": 10,
+                        "retriedRelationships": [],
+                        "backoffMechanism": "PENALIZE_FLOWFILE",
+                        "maxBackoffPeriod": "10 mins",
+                        "componentType": "PROCESSOR",
+                        "groupIdentifier": "2c6d9fa6-01a2-1000-55a5-33ba49c9e1ac"
+                    },
+                    {
+                        "identifier": "2c6d9fa9-01a2-1000-06f3-6ed616be250e",
+                        "instanceIdentifier": "b926bb9b-d1ee-37e1-c412-6bcdea7b68b7",
+                        "name": "UpdateAttribute",
+                        "comments": "",
+                        "position": {
+                            "x": 200.0,
+                            "y": 320.0
+                        },
+                        "type": "org.apache.nifi.processors.attributes.UpdateAttribute",
+                        "bundle": {
+                            "group": "org.apache.nifi",
+                            "artifact": "nifi-update-attribute-nar",
+                            "version": "2.12.0"
+                        },
+                        "properties": {
+                            "filename": "himalayas_${now():format('yyyy-MM-dd_HHmmss')}.json",
+                            "Store State": "Do not store state",
+                            "Cache Value Lookup Cache Size": "100"
+                        },
+                        "propertyDescriptors": {},
+                        "style": {},
+                        "schedulingPeriod": "0 sec",
+                        "schedulingStrategy": "TIMER_DRIVEN",
+                        "executionNode": "ALL",
+                        "penaltyDuration": "30 sec",
+                        "yieldDuration": "1 sec",
+                        "bulletinLevel": "WARN",
+                        "runDurationMillis": 25,
+                        "concurrentlySchedulableTaskCount": 1,
+                        "autoTerminatedRelationships": [],
+                        "scheduledState": "ENABLED",
+                        "retryCount": 10,
+                        "retriedRelationships": [],
+                        "backoffMechanism": "PENALIZE_FLOWFILE",
+                        "maxBackoffPeriod": "10 mins",
+                        "componentType": "PROCESSOR",
+                        "groupIdentifier": "2c6d9fa6-01a2-1000-55a5-33ba49c9e1ac"
+                    },
+                    {
+                        "identifier": "2c6d9faa-01a2-1000-1763-4a5f05604e48",
+                        "instanceIdentifier": "164ffc55-37f9-33f0-4777-0eba9913b41c",
+                        "name": "InvokeHTTP",
+                        "comments": "",
+                        "position": {
+                            "x": 1192.0,
+                            "y": 16.0
+                        },
+                        "type": "org.apache.nifi.processors.standard.InvokeHTTP",
+                        "bundle": {
+                            "group": "org.apache.nifi",
+                            "artifact": "nifi-standard-nar",
+                            "version": "2.12.0"
+                        },
+                        "properties": {
+                            "Request Content-Encoding": "DISABLED",
+                            "Request Multipart Form-Data Filename Enabled": "true",
+                            "Request Chunked Transfer-Encoding Enabled": "false",
+                            "HTTP/2 Disabled": "False",
+                            "Connection Timeout": "5 secs",
+                            "Response Cookie Strategy": "DISABLED",
+                            "Socket Read Timeout": "15 secs",
+                            "Socket Idle Connections": "5",
+                            "Request Body Enabled": "true",
+                            "OAuth2 Access Token Refresh Strategy": "ON_TOKEN_EXPIRATION",
+                            "HTTP URL": "https://himalayas.app/jobs/api/search?q=data%20engineer&page=1",
+                            "Socket Idle Timeout": "5 mins",
+                            "Response Redirects Enabled": "True",
+                            "Socket Write Timeout": "15 secs",
+                            "Response FlowFile Naming Strategy": "RANDOM",
+                            "Response Cache Enabled": "false",
+                            "Request Date Header Enabled": "True",
+                            "Request Failure Penalization Enabled": "false",
+                            "Response Body Attribute Size": "256",
+                            "Response Generation Required": "false",
+                            "Response Header Request Attributes Enabled": "false",
+                            "HTTP Method": "GET",
+                            "Request Content-Type": "${mime.type}",
+                            "Request Digest Authentication Enabled": "false",
+                            "Response Cache Size": "10MB",
+                            "Response Body Ignored": "false"
+                        },
+                        "propertyDescriptors": {},
+                        "style": {},
+                        "schedulingPeriod": "0 sec",
+                        "schedulingStrategy": "TIMER_DRIVEN",
+                        "executionNode": "ALL",
+                        "penaltyDuration": "30 sec",
+                        "yieldDuration": "1 sec",
+                        "bulletinLevel": "WARN",
+                        "runDurationMillis": 0,
+                        "concurrentlySchedulableTaskCount": 1,
+                        "autoTerminatedRelationships": [
+                            "No Retry",
+                            "Retry",
+                            "Original",
+                            "Failure"
+                        ],
+                        "scheduledState": "ENABLED",
+                        "retryCount": 10,
+                        "retriedRelationships": [],
+                        "backoffMechanism": "PENALIZE_FLOWFILE",
+                        "maxBackoffPeriod": "10 mins",
+                        "componentType": "PROCESSOR",
+                        "groupIdentifier": "2c6d9fa6-01a2-1000-55a5-33ba49c9e1ac"
+                    },
+                    {
+                        "identifier": "2c6d9fa7-01a2-1000-3411-7b5daf475b2d",
+                        "instanceIdentifier": "4ab7c4b0-dba8-33f8-a893-86ff1d915f7a",
+                        "name": "PutFile",
+                        "comments": "",
+                        "position": {
+                            "x": 1152.0,
+                            "y": 312.0
+                        },
+                        "type": "org.apache.nifi.processors.standard.PutFile",
+                        "bundle": {
+                            "group": "org.apache.nifi",
+                            "artifact": "nifi-standard-nar",
+                            "version": "2.12.0"
+                        },
+                        "properties": {
+                            "Create Missing Directories": "true",
+                            "Resource Transfer Source": "FLOWFILE_CONTENT",
+                            "Directory": "/opt/nifi/nifi-current/data/raw/himalayas",
+                            "Conflict Resolution Strategy": "replace"
+                        },
+                        "propertyDescriptors": {},
+                        "style": {},
+                        "schedulingPeriod": "0 sec",
+                        "schedulingStrategy": "TIMER_DRIVEN",
+                        "executionNode": "ALL",
+                        "penaltyDuration": "30 sec",
+                        "yieldDuration": "1 sec",
+                        "bulletinLevel": "WARN",
+                        "runDurationMillis": 0,
+                        "concurrentlySchedulableTaskCount": 1,
+                        "autoTerminatedRelationships": [
+                            "success",
+                            "failure"
+                        ],
+                        "scheduledState": "ENABLED",
+                        "retryCount": 10,
+                        "retriedRelationships": [],
+                        "backoffMechanism": "PENALIZE_FLOWFILE",
+                        "maxBackoffPeriod": "10 mins",
+                        "componentType": "PROCESSOR",
+                        "groupIdentifier": "2c6d9fa6-01a2-1000-55a5-33ba49c9e1ac"
+                    }
+                ],
+                "inputPorts": [],
+                "outputPorts": [],
+                "connections": [
+                    {
+                        "identifier": "2c6d9fad-01a2-1000-b896-cde032e00e6e",
+                        "instanceIdentifier": "4bf6891c-bf47-380d-864d-6b56cd67570e",
+                        "name": "",
+                        "source": {
+                            "id": "2c6d9fa8-01a2-1000-a3a7-e65a0ad32cd0",
+                            "type": "PROCESSOR",
+                            "groupId": "2c6d9fa6-01a2-1000-55a5-33ba49c9e1ac",
+                            "name": "GenerateFlowFile",
+                            "comments": "",
+                            "instanceIdentifier": "2920654f-1730-3856-b060-501635ec86ae"
+                        },
+                        "destination": {
+                            "id": "2c6d9faa-01a2-1000-1763-4a5f05604e48",
+                            "type": "PROCESSOR",
+                            "groupId": "2c6d9fa6-01a2-1000-55a5-33ba49c9e1ac",
+                            "name": "InvokeHTTP",
+                            "comments": "",
+                            "instanceIdentifier": "164ffc55-37f9-33f0-4777-0eba9913b41c"
+                        },
+                        "labelIndex": 0,
+                        "zIndex": 1,
+                        "selectedRelationships": [
+                            "success"
+                        ],
+                        "backPressureObjectThreshold": 10000,
+                        "backPressureDataSizeThreshold": "1 GB",
+                        "flowFileExpiration": "0 sec",
+                        "prioritizers": [],
+                        "bends": [],
+                        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+                        "partitioningAttribute": "",
+                        "loadBalanceCompression": "DO_NOT_COMPRESS",
+                        "componentType": "CONNECTION",
+                        "groupIdentifier": "2c6d9fa6-01a2-1000-55a5-33ba49c9e1ac"
+                    },
+                    {
+                        "identifier": "2c6d9fab-01a2-1000-3ba3-4e65ecc4d042",
+                        "instanceIdentifier": "a7597104-f180-345b-73b6-acaa3c3dc4ef",
+                        "name": "",
+                        "source": {
+                            "id": "2c6d9faa-01a2-1000-1763-4a5f05604e48",
+                            "type": "PROCESSOR",
+                            "groupId": "2c6d9fa6-01a2-1000-55a5-33ba49c9e1ac",
+                            "name": "InvokeHTTP",
+                            "comments": "",
+                            "instanceIdentifier": "164ffc55-37f9-33f0-4777-0eba9913b41c"
+                        },
+                        "destination": {
+                            "id": "2c6d9fa9-01a2-1000-06f3-6ed616be250e",
+                            "type": "PROCESSOR",
+                            "groupId": "2c6d9fa6-01a2-1000-55a5-33ba49c9e1ac",
+                            "name": "UpdateAttribute",
+                            "comments": "",
+                            "instanceIdentifier": "b926bb9b-d1ee-37e1-c412-6bcdea7b68b7"
+                        },
+                        "labelIndex": 0,
+                        "zIndex": 2,
+                        "selectedRelationships": [
+                            "Response"
+                        ],
+                        "backPressureObjectThreshold": 10000,
+                        "backPressureDataSizeThreshold": "1 GB",
+                        "flowFileExpiration": "0 sec",
+                        "prioritizers": [],
+                        "bends": [],
+                        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+                        "partitioningAttribute": "",
+                        "loadBalanceCompression": "DO_NOT_COMPRESS",
+                        "componentType": "CONNECTION",
+                        "groupIdentifier": "2c6d9fa6-01a2-1000-55a5-33ba49c9e1ac"
+                    },
+                    {
+                        "identifier": "2c6d9fac-01a2-1000-d8bf-78eae41e46b2",
+                        "instanceIdentifier": "7d6a14b8-a629-3543-95a4-7ad836dd1bfc",
+                        "name": "",
+                        "source": {
+                            "id": "2c6d9fa9-01a2-1000-06f3-6ed616be250e",
+                            "type": "PROCESSOR",
+                            "groupId": "2c6d9fa6-01a2-1000-55a5-33ba49c9e1ac",
+                            "name": "UpdateAttribute",
+                            "comments": "",
+                            "instanceIdentifier": "b926bb9b-d1ee-37e1-c412-6bcdea7b68b7"
+                        },
+                        "destination": {
+                            "id": "2c6d9fa7-01a2-1000-3411-7b5daf475b2d",
+                            "type": "PROCESSOR",
+                            "groupId": "2c6d9fa6-01a2-1000-55a5-33ba49c9e1ac",
+                            "name": "PutFile",
+                            "comments": "",
+                            "instanceIdentifier": "4ab7c4b0-dba8-33f8-a893-86ff1d915f7a"
+                        },
+                        "labelIndex": 0,
+                        "zIndex": 3,
+                        "selectedRelationships": [
+                            "success"
+                        ],
+                        "backPressureObjectThreshold": 10000,
+                        "backPressureDataSizeThreshold": "1 GB",
+                        "flowFileExpiration": "0 sec",
+                        "prioritizers": [],
+                        "bends": [],
+                        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+                        "partitioningAttribute": "",
+                        "loadBalanceCompression": "DO_NOT_COMPRESS",
+                        "componentType": "CONNECTION",
+                        "groupIdentifier": "2c6d9fa6-01a2-1000-55a5-33ba49c9e1ac"
+                    }
+                ],
+                "labels": [],
+                "funnels": [],
+                "controllerServices": [],
+                "defaultFlowFileExpiration": "0 sec",
+                "defaultBackPressureObjectThreshold": 10000,
+                "defaultBackPressureDataSizeThreshold": "1 GB",
+                "scheduledState": "ENABLED",
+                "executionEngine": "INHERITED",
+                "maxConcurrentTasks": 1,
+                "statelessFlowTimeout": "1 min",
+                "flowFileConcurrency": "UNBOUNDED",
+                "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+                "componentType": "PROCESS_GROUP",
+                "groupIdentifier": "64291874-10c3-3a28-80ea-e9a3b1ae672a"
+            },
+            {
+                "identifier": "2c591124-01a2-1000-695d-15dd0cc61b1f",
+                "instanceIdentifier": "d9f9a690-0387-300a-8421-a0642eb7a68a",
+                "name": "Part 1 - Ingestion - RemoteOK",
+                "comments": "",
+                "position": {
+                    "x": 840.0,
+                    "y": 32.0
+                },
+                "processGroups": [],
+                "remoteProcessGroups": [],
+                "processors": [
+                    {
+                        "identifier": "2c591126-01a2-1000-4bba-0fd495e1cc39",
+                        "instanceIdentifier": "93a7a083-3b45-3ba8-8d19-8005272a249b",
+                        "name": "UpdateAttribute",
+                        "comments": "",
+                        "position": {
+                            "x": 752.0,
+                            "y": 88.0
+                        },
+                        "type": "org.apache.nifi.processors.attributes.UpdateAttribute",
+                        "bundle": {
+                            "group": "org.apache.nifi",
+                            "artifact": "nifi-update-attribute-nar",
+                            "version": "2.12.0"
+                        },
+                        "properties": {
+                            "filename": "remoteok_${now():format('yyyy-MM-dd_HHmmss')}.json",
+                            "Store State": "Do not store state",
+                            "Cache Value Lookup Cache Size": "100"
+                        },
+                        "propertyDescriptors": {},
+                        "style": {},
+                        "schedulingPeriod": "0 sec",
+                        "schedulingStrategy": "TIMER_DRIVEN",
+                        "executionNode": "ALL",
+                        "penaltyDuration": "30 sec",
+                        "yieldDuration": "1 sec",
+                        "bulletinLevel": "WARN",
+                        "runDurationMillis": 25,
+                        "concurrentlySchedulableTaskCount": 1,
+                        "autoTerminatedRelationships": [],
+                        "scheduledState": "ENABLED",
+                        "retryCount": 10,
+                        "retriedRelationships": [],
+                        "backoffMechanism": "PENALIZE_FLOWFILE",
+                        "maxBackoffPeriod": "10 mins",
+                        "componentType": "PROCESSOR",
+                        "groupIdentifier": "2c591124-01a2-1000-695d-15dd0cc61b1f"
+                    },
+                    {
+                        "identifier": "2c591127-01a2-1000-ac9d-47bec6c6dbc0",
+                        "instanceIdentifier": "eccada40-5f86-39ee-f51f-4d648e65e2a6",
+                        "name": "PutFile",
+                        "comments": "",
+                        "position": {
+                            "x": 1352.0,
+                            "y": 256.0
+                        },
+                        "type": "org.apache.nifi.processors.standard.PutFile",
+                        "bundle": {
+                            "group": "org.apache.nifi",
+                            "artifact": "nifi-standard-nar",
+                            "version": "2.12.0"
+                        },
+                        "properties": {
+                            "Create Missing Directories": "true",
+                            "Resource Transfer Source": "FLOWFILE_CONTENT",
+                            "Directory": "/opt/nifi/nifi-current/data/raw/remoteok",
+                            "Conflict Resolution Strategy": "replace"
+                        },
+                        "propertyDescriptors": {},
+                        "style": {},
+                        "schedulingPeriod": "0 sec",
+                        "schedulingStrategy": "TIMER_DRIVEN",
+                        "executionNode": "ALL",
+                        "penaltyDuration": "30 sec",
+                        "yieldDuration": "1 sec",
+                        "bulletinLevel": "WARN",
+                        "runDurationMillis": 0,
+                        "concurrentlySchedulableTaskCount": 1,
+                        "autoTerminatedRelationships": [
+                            "success",
+                            "failure"
+                        ],
+                        "scheduledState": "ENABLED",
+                        "retryCount": 10,
+                        "retriedRelationships": [],
+                        "backoffMechanism": "PENALIZE_FLOWFILE",
+                        "maxBackoffPeriod": "10 mins",
+                        "componentType": "PROCESSOR",
+                        "groupIdentifier": "2c591124-01a2-1000-695d-15dd0cc61b1f"
+                    },
+                    {
+                        "identifier": "2c591128-01a2-1000-2981-24cfc56f075c",
+                        "instanceIdentifier": "bce6c20b-2f4b-33ea-727e-6647863cac29",
+                        "name": "GenerateFlowFile",
+                        "comments": "",
+                        "position": {
+                            "x": 696.0,
+                            "y": -264.0
+                        },
+                        "type": "org.apache.nifi.processors.standard.GenerateFlowFile",
+                        "bundle": {
+                            "group": "org.apache.nifi",
+                            "artifact": "nifi-standard-nar",
+                            "version": "2.12.0"
+                        },
+                        "properties": {
+                            "File Size": "0B",
+                            "Batch Size": "1",
+                            "Unique FlowFiles": "false",
+                            "Character Set": "UTF-8",
+                            "Data Format": "Text"
+                        },
+                        "propertyDescriptors": {},
+                        "style": {},
+                        "schedulingPeriod": "1 hour",
+                        "schedulingStrategy": "TIMER_DRIVEN",
+                        "executionNode": "ALL",
+                        "penaltyDuration": "30 sec",
+                        "yieldDuration": "1 sec",
+                        "bulletinLevel": "WARN",
+                        "runDurationMillis": 0,
+                        "concurrentlySchedulableTaskCount": 1,
+                        "autoTerminatedRelationships": [],
+                        "scheduledState": "ENABLED",
+                        "retryCount": 10,
+                        "retriedRelationships": [],
+                        "backoffMechanism": "PENALIZE_FLOWFILE",
+                        "maxBackoffPeriod": "10 mins",
+                        "componentType": "PROCESSOR",
+                        "groupIdentifier": "2c591124-01a2-1000-695d-15dd0cc61b1f"
+                    },
+                    {
+                        "identifier": "2c591125-01a2-1000-f598-30fbf9c6ff67",
+                        "instanceIdentifier": "37ae4915-1738-36c3-14d6-b2bd3f8253ff",
+                        "name": "InvokeHTTP",
+                        "comments": "",
+                        "position": {
+                            "x": 1272.0,
+                            "y": -248.0
+                        },
+                        "type": "org.apache.nifi.processors.standard.InvokeHTTP",
+                        "bundle": {
+                            "group": "org.apache.nifi",
+                            "artifact": "nifi-standard-nar",
+                            "version": "2.12.0"
+                        },
+                        "properties": {
+                            "Request Content-Encoding": "DISABLED",
+                            "Request Multipart Form-Data Filename Enabled": "true",
+                            "Request Chunked Transfer-Encoding Enabled": "false",
+                            "HTTP/2 Disabled": "False",
+                            "Connection Timeout": "5 secs",
+                            "Response Cookie Strategy": "DISABLED",
+                            "Socket Read Timeout": "15 secs",
+                            "Socket Idle Connections": "5",
+                            "Request Body Enabled": "true",
+                            "OAuth2 Access Token Refresh Strategy": "ON_TOKEN_EXPIRATION",
+                            "HTTP URL": "https://remoteok.com/api",
+                            "Socket Idle Timeout": "5 mins",
+                            "Response Redirects Enabled": "True",
+                            "Socket Write Timeout": "15 secs",
+                            "Response FlowFile Naming Strategy": "RANDOM",
+                            "Response Cache Enabled": "false",
+                            "Request Date Header Enabled": "True",
+                            "Request Failure Penalization Enabled": "false",
+                            "Response Body Attribute Size": "256",
+                            "Response Generation Required": "false",
+                            "Response Header Request Attributes Enabled": "false",
+                            "HTTP Method": "GET",
+                            "Request Content-Type": "${mime.type}",
+                            "Request Digest Authentication Enabled": "false",
+                            "Response Cache Size": "10MB",
+                            "Response Body Ignored": "false"
+                        },
+                        "propertyDescriptors": {},
+                        "style": {},
+                        "schedulingPeriod": "0 sec",
+                        "schedulingStrategy": "TIMER_DRIVEN",
+                        "executionNode": "ALL",
+                        "penaltyDuration": "30 sec",
+                        "yieldDuration": "1 sec",
+                        "bulletinLevel": "WARN",
+                        "runDurationMillis": 0,
+                        "concurrentlySchedulableTaskCount": 1,
+                        "autoTerminatedRelationships": [
+                            "No Retry",
+                            "Retry",
+                            "Original",
+                            "Failure"
+                        ],
+                        "scheduledState": "ENABLED",
+                        "retryCount": 10,
+                        "retriedRelationships": [],
+                        "backoffMechanism": "PENALIZE_FLOWFILE",
+                        "maxBackoffPeriod": "10 mins",
+                        "componentType": "PROCESSOR",
+                        "groupIdentifier": "2c591124-01a2-1000-695d-15dd0cc61b1f"
+                    }
+                ],
+                "inputPorts": [],
+                "outputPorts": [],
+                "connections": [
+                    {
+                        "identifier": "2c59112a-01a2-1000-3a40-4dec723681d7",
+                        "instanceIdentifier": "69a493b8-cd5b-37c1-9caf-c1d3873c5183",
+                        "name": "",
+                        "source": {
+                            "id": "2c591126-01a2-1000-4bba-0fd495e1cc39",
+                            "type": "PROCESSOR",
+                            "groupId": "2c591124-01a2-1000-695d-15dd0cc61b1f",
+                            "name": "UpdateAttribute",
+                            "comments": "",
+                            "instanceIdentifier": "93a7a083-3b45-3ba8-8d19-8005272a249b"
+                        },
+                        "destination": {
+                            "id": "2c591127-01a2-1000-ac9d-47bec6c6dbc0",
+                            "type": "PROCESSOR",
+                            "groupId": "2c591124-01a2-1000-695d-15dd0cc61b1f",
+                            "name": "PutFile",
+                            "comments": "",
+                            "instanceIdentifier": "eccada40-5f86-39ee-f51f-4d648e65e2a6"
+                        },
+                        "labelIndex": 0,
+                        "zIndex": 3,
+                        "selectedRelationships": [
+                            "success"
+                        ],
+                        "backPressureObjectThreshold": 10000,
+                        "backPressureDataSizeThreshold": "1 GB",
+                        "flowFileExpiration": "0 sec",
+                        "prioritizers": [],
+                        "bends": [],
+                        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+                        "partitioningAttribute": "",
+                        "loadBalanceCompression": "DO_NOT_COMPRESS",
+                        "componentType": "CONNECTION",
+                        "groupIdentifier": "2c591124-01a2-1000-695d-15dd0cc61b1f"
+                    },
+                    {
+                        "identifier": "2c591129-01a2-1000-fe06-b528c2babfe4",
+                        "instanceIdentifier": "fd0c737d-fe45-3058-a099-88e1979a159f",
+                        "name": "",
+                        "source": {
+                            "id": "2c591125-01a2-1000-f598-30fbf9c6ff67",
+                            "type": "PROCESSOR",
+                            "groupId": "2c591124-01a2-1000-695d-15dd0cc61b1f",
+                            "name": "InvokeHTTP",
+                            "comments": "",
+                            "instanceIdentifier": "37ae4915-1738-36c3-14d6-b2bd3f8253ff"
+                        },
+                        "destination": {
+                            "id": "2c591126-01a2-1000-4bba-0fd495e1cc39",
+                            "type": "PROCESSOR",
+                            "groupId": "2c591124-01a2-1000-695d-15dd0cc61b1f",
+                            "name": "UpdateAttribute",
+                            "comments": "",
+                            "instanceIdentifier": "93a7a083-3b45-3ba8-8d19-8005272a249b"
+                        },
+                        "labelIndex": 0,
+                        "zIndex": 2,
+                        "selectedRelationships": [
+                            "Response"
+                        ],
+                        "backPressureObjectThreshold": 10000,
+                        "backPressureDataSizeThreshold": "1 GB",
+                        "flowFileExpiration": "0 sec",
+                        "prioritizers": [],
+                        "bends": [],
+                        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+                        "partitioningAttribute": "",
+                        "loadBalanceCompression": "DO_NOT_COMPRESS",
+                        "componentType": "CONNECTION",
+                        "groupIdentifier": "2c591124-01a2-1000-695d-15dd0cc61b1f"
+                    },
+                    {
+                        "identifier": "2c59112b-01a2-1000-7b52-acaa96422c9c",
+                        "instanceIdentifier": "1ec8e566-afbf-3eac-5051-ff2d534b670c",
+                        "name": "",
+                        "source": {
+                            "id": "2c591128-01a2-1000-2981-24cfc56f075c",
+                            "type": "PROCESSOR",
+                            "groupId": "2c591124-01a2-1000-695d-15dd0cc61b1f",
+                            "name": "GenerateFlowFile",
+                            "comments": "",
+                            "instanceIdentifier": "bce6c20b-2f4b-33ea-727e-6647863cac29"
+                        },
+                        "destination": {
+                            "id": "2c591125-01a2-1000-f598-30fbf9c6ff67",
+                            "type": "PROCESSOR",
+                            "groupId": "2c591124-01a2-1000-695d-15dd0cc61b1f",
+                            "name": "InvokeHTTP",
+                            "comments": "",
+                            "instanceIdentifier": "37ae4915-1738-36c3-14d6-b2bd3f8253ff"
+                        },
+                        "labelIndex": 0,
+                        "zIndex": 1,
+                        "selectedRelationships": [
+                            "success"
+                        ],
+                        "backPressureObjectThreshold": 10000,
+                        "backPressureDataSizeThreshold": "1 GB",
+                        "flowFileExpiration": "0 sec",
+                        "prioritizers": [],
+                        "bends": [],
+                        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+                        "partitioningAttribute": "",
+                        "loadBalanceCompression": "DO_NOT_COMPRESS",
+                        "componentType": "CONNECTION",
+                        "groupIdentifier": "2c591124-01a2-1000-695d-15dd0cc61b1f"
+                    }
+                ],
+                "labels": [],
+                "funnels": [],
+                "controllerServices": [],
+                "defaultFlowFileExpiration": "0 sec",
+                "defaultBackPressureObjectThreshold": 10000,
+                "defaultBackPressureDataSizeThreshold": "1 GB",
+                "scheduledState": "ENABLED",
+                "executionEngine": "INHERITED",
+                "maxConcurrentTasks": 1,
+                "statelessFlowTimeout": "1 min",
+                "flowFileConcurrency": "UNBOUNDED",
+                "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+                "componentType": "PROCESS_GROUP",
+                "groupIdentifier": "64291874-10c3-3a28-80ea-e9a3b1ae672a"
+            },
+            {
+                "identifier": "bbc9269c-6803-38da-8bb6-1986e2fd22b0",
+                "instanceIdentifier": "2c27f651-01a2-1000-1ac1-c40e372bcd8a",
+                "name": "Part 1 - Ingestion - Jobicy",
+                "comments": "",
+                "position": {
+                    "x": 392.0,
+                    "y": 40.0
+                },
+                "processGroups": [],
+                "remoteProcessGroups": [],
+                "processors": [
+                    {
+                        "identifier": "49f4aa53-75f2-39ce-a664-1a622c26c4de",
+                        "instanceIdentifier": "2c3f15db-01a2-1000-9d36-4d990a13f079",
+                        "name": "InvokeHTTP",
+                        "comments": "",
+                        "position": {
+                            "x": 976.0,
+                            "y": 48.0
+                        },
+                        "type": "org.apache.nifi.processors.standard.InvokeHTTP",
+                        "bundle": {
+                            "group": "org.apache.nifi",
+                            "artifact": "nifi-standard-nar",
+                            "version": "2.12.0"
+                        },
+                        "properties": {
+                            "Request Content-Encoding": "DISABLED",
+                            "Request Multipart Form-Data Filename Enabled": "true",
+                            "Request Chunked Transfer-Encoding Enabled": "false",
+                            "HTTP/2 Disabled": "False",
+                            "Connection Timeout": "5 secs",
+                            "Response Cookie Strategy": "DISABLED",
+                            "Socket Read Timeout": "15 secs",
+                            "Socket Idle Connections": "5",
+                            "Request Body Enabled": "true",
+                            "OAuth2 Access Token Refresh Strategy": "ON_TOKEN_EXPIRATION",
+                            "HTTP URL": "https://jobicy.com/api/jobs?count=100&industry=data-science",
+                            "Socket Idle Timeout": "5 mins",
+                            "Response Redirects Enabled": "True",
+                            "Socket Write Timeout": "15 secs",
+                            "Response FlowFile Naming Strategy": "RANDOM",
+                            "Response Cache Enabled": "false",
+                            "Request Date Header Enabled": "True",
+                            "Request Failure Penalization Enabled": "false",
+                            "Response Body Attribute Size": "256",
+                            "Response Generation Required": "false",
+                            "Response Header Request Attributes Enabled": "false",
+                            "HTTP Method": "GET",
+                            "Request Content-Type": "${mime.type}",
+                            "Request Digest Authentication Enabled": "false",
+                            "Response Cache Size": "10MB",
+                            "Response Body Ignored": "false"
+                        },
+                        "propertyDescriptors": {},
+                        "style": {},
+                        "schedulingPeriod": "0 sec",
+                        "schedulingStrategy": "TIMER_DRIVEN",
+                        "executionNode": "ALL",
+                        "penaltyDuration": "30 sec",
+                        "yieldDuration": "1 sec",
+                        "bulletinLevel": "WARN",
+                        "runDurationMillis": 0,
+                        "concurrentlySchedulableTaskCount": 1,
+                        "autoTerminatedRelationships": [
+                            "No Retry",
+                            "Retry",
+                            "Original",
+                            "Failure"
+                        ],
+                        "scheduledState": "ENABLED",
+                        "retryCount": 10,
+                        "retriedRelationships": [],
+                        "backoffMechanism": "PENALIZE_FLOWFILE",
+                        "maxBackoffPeriod": "10 mins",
+                        "componentType": "PROCESSOR",
+                        "groupIdentifier": "bbc9269c-6803-38da-8bb6-1986e2fd22b0"
+                    },
+                    {
+                        "identifier": "d89a202e-151c-3c66-aea1-0d056f0f0a63",
+                        "instanceIdentifier": "2c4355f0-01a2-1000-f7eb-084759d77e9f",
+                        "name": "UpdateAttribute",
+                        "comments": "",
+                        "position": {
+                            "x": 432.0,
+                            "y": 248.0
+                        },
+                        "type": "org.apache.nifi.processors.attributes.UpdateAttribute",
+                        "bundle": {
+                            "group": "org.apache.nifi",
+                            "artifact": "nifi-update-attribute-nar",
+                            "version": "2.12.0"
+                        },
+                        "properties": {
+                            "filename": "jobicy_${now():format('yyyy-MM-dd_HHmmss')}.json",
+                            "Store State": "Do not store state",
+                            "Cache Value Lookup Cache Size": "100"
+                        },
+                        "propertyDescriptors": {},
+                        "style": {},
+                        "schedulingPeriod": "0 sec",
+                        "schedulingStrategy": "TIMER_DRIVEN",
+                        "executionNode": "ALL",
+                        "penaltyDuration": "30 sec",
+                        "yieldDuration": "1 sec",
+                        "bulletinLevel": "WARN",
+                        "runDurationMillis": 25,
+                        "concurrentlySchedulableTaskCount": 1,
+                        "autoTerminatedRelationships": [],
+                        "scheduledState": "ENABLED",
+                        "retryCount": 10,
+                        "retriedRelationships": [],
+                        "backoffMechanism": "PENALIZE_FLOWFILE",
+                        "maxBackoffPeriod": "10 mins",
+                        "componentType": "PROCESSOR",
+                        "groupIdentifier": "bbc9269c-6803-38da-8bb6-1986e2fd22b0"
+                    },
+                    {
+                        "identifier": "8ab684a2-1136-3e56-95a9-ac3d741cca2b",
+                        "instanceIdentifier": "2c533de0-01a2-1000-88d7-9bf68d27984c",
+                        "name": "PutFile",
+                        "comments": "",
+                        "position": {
+                            "x": 1000.0,
+                            "y": 248.0
+                        },
+                        "type": "org.apache.nifi.processors.standard.PutFile",
+                        "bundle": {
+                            "group": "org.apache.nifi",
+                            "artifact": "nifi-standard-nar",
+                            "version": "2.12.0"
+                        },
+                        "properties": {
+                            "Create Missing Directories": "true",
+                            "Resource Transfer Source": "FLOWFILE_CONTENT",
+                            "Directory": "/opt/nifi/nifi-current/data/raw/jobicy",
+                            "Conflict Resolution Strategy": "replace"
+                        },
+                        "propertyDescriptors": {},
+                        "style": {},
+                        "schedulingPeriod": "0 sec",
+                        "schedulingStrategy": "TIMER_DRIVEN",
+                        "executionNode": "ALL",
+                        "penaltyDuration": "30 sec",
+                        "yieldDuration": "1 sec",
+                        "bulletinLevel": "WARN",
+                        "runDurationMillis": 0,
+                        "concurrentlySchedulableTaskCount": 1,
+                        "autoTerminatedRelationships": [
+                            "success",
+                            "failure"
+                        ],
+                        "scheduledState": "ENABLED",
+                        "retryCount": 10,
+                        "retriedRelationships": [],
+                        "backoffMechanism": "PENALIZE_FLOWFILE",
+                        "maxBackoffPeriod": "10 mins",
+                        "componentType": "PROCESSOR",
+                        "groupIdentifier": "bbc9269c-6803-38da-8bb6-1986e2fd22b0"
+                    },
+                    {
+                        "identifier": "2c3d2d63-01a2-1000-e601-cd5bbc5fd37c",
+                        "instanceIdentifier": "d5a004e1-a764-33ee-ee15-5a8383978e0c",
+                        "name": "GenerateFlowFile",
+                        "comments": "",
+                        "position": {
+                            "x": 432.0,
+                            "y": 48.0
+                        },
+                        "type": "org.apache.nifi.processors.standard.GenerateFlowFile",
+                        "bundle": {
+                            "group": "org.apache.nifi",
+                            "artifact": "nifi-standard-nar",
+                            "version": "2.12.0"
+                        },
+                        "properties": {
+                            "File Size": "0B",
+                            "Batch Size": "1",
+                            "Unique FlowFiles": "false",
+                            "Character Set": "UTF-8",
+                            "Data Format": "Text"
+                        },
+                        "propertyDescriptors": {},
+                        "style": {},
+                        "schedulingPeriod": "1 hour",
+                        "schedulingStrategy": "TIMER_DRIVEN",
+                        "executionNode": "ALL",
+                        "penaltyDuration": "30 sec",
+                        "yieldDuration": "1 sec",
+                        "bulletinLevel": "WARN",
+                        "runDurationMillis": 0,
+                        "concurrentlySchedulableTaskCount": 1,
+                        "autoTerminatedRelationships": [],
+                        "scheduledState": "ENABLED",
+                        "retryCount": 10,
+                        "retriedRelationships": [],
+                        "backoffMechanism": "PENALIZE_FLOWFILE",
+                        "maxBackoffPeriod": "10 mins",
+                        "componentType": "PROCESSOR",
+                        "groupIdentifier": "bbc9269c-6803-38da-8bb6-1986e2fd22b0"
+                    }
+                ],
+                "inputPorts": [],
+                "outputPorts": [],
+                "connections": [
+                    {
+                        "identifier": "dad160dd-0dd2-3c4f-87bc-b7ffee933b6c",
+                        "instanceIdentifier": "2c4850f0-01a2-1000-0b0a-0c9ff0232708",
+                        "name": "",
+                        "source": {
+                            "id": "49f4aa53-75f2-39ce-a664-1a622c26c4de",
+                            "type": "PROCESSOR",
+                            "groupId": "bbc9269c-6803-38da-8bb6-1986e2fd22b0",
+                            "name": "InvokeHTTP",
+                            "comments": "",
+                            "instanceIdentifier": "2c3f15db-01a2-1000-9d36-4d990a13f079"
+                        },
+                        "destination": {
+                            "id": "d89a202e-151c-3c66-aea1-0d056f0f0a63",
+                            "type": "PROCESSOR",
+                            "groupId": "bbc9269c-6803-38da-8bb6-1986e2fd22b0",
+                            "name": "UpdateAttribute",
+                            "comments": "",
+                            "instanceIdentifier": "2c4355f0-01a2-1000-f7eb-084759d77e9f"
+                        },
+                        "labelIndex": 0,
+                        "zIndex": 2,
+                        "selectedRelationships": [
+                            "Response"
+                        ],
+                        "backPressureObjectThreshold": 10000,
+                        "backPressureDataSizeThreshold": "1 GB",
+                        "flowFileExpiration": "0 sec",
+                        "prioritizers": [],
+                        "bends": [],
+                        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+                        "partitioningAttribute": "",
+                        "loadBalanceCompression": "DO_NOT_COMPRESS",
+                        "componentType": "CONNECTION",
+                        "groupIdentifier": "bbc9269c-6803-38da-8bb6-1986e2fd22b0"
+                    },
+                    {
+                        "identifier": "fb76d59d-46c6-373b-910c-b398b12a9638",
+                        "instanceIdentifier": "2c543e66-01a2-1000-727b-42acde1451d4",
+                        "name": "",
+                        "source": {
+                            "id": "d89a202e-151c-3c66-aea1-0d056f0f0a63",
+                            "type": "PROCESSOR",
+                            "groupId": "bbc9269c-6803-38da-8bb6-1986e2fd22b0",
+                            "name": "UpdateAttribute",
+                            "comments": "",
+                            "instanceIdentifier": "2c4355f0-01a2-1000-f7eb-084759d77e9f"
+                        },
+                        "destination": {
+                            "id": "8ab684a2-1136-3e56-95a9-ac3d741cca2b",
+                            "type": "PROCESSOR",
+                            "groupId": "bbc9269c-6803-38da-8bb6-1986e2fd22b0",
+                            "name": "PutFile",
+                            "comments": "",
+                            "instanceIdentifier": "2c533de0-01a2-1000-88d7-9bf68d27984c"
+                        },
+                        "labelIndex": 0,
+                        "zIndex": 3,
+                        "selectedRelationships": [
+                            "success"
+                        ],
+                        "backPressureObjectThreshold": 10000,
+                        "backPressureDataSizeThreshold": "1 GB",
+                        "flowFileExpiration": "0 sec",
+                        "prioritizers": [],
+                        "bends": [],
+                        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+                        "partitioningAttribute": "",
+                        "loadBalanceCompression": "DO_NOT_COMPRESS",
+                        "componentType": "CONNECTION",
+                        "groupIdentifier": "bbc9269c-6803-38da-8bb6-1986e2fd22b0"
+                    },
+                    {
+                        "identifier": "a531b619-4805-3f0a-a5fe-414f71c053c2",
+                        "instanceIdentifier": "2c4127a4-01a2-1000-c7ee-ff0cdb9c28f4",
+                        "name": "",
+                        "source": {
+                            "id": "2c3d2d63-01a2-1000-e601-cd5bbc5fd37c",
+                            "type": "PROCESSOR",
+                            "groupId": "bbc9269c-6803-38da-8bb6-1986e2fd22b0",
+                            "name": "GenerateFlowFile",
+                            "comments": "",
+                            "instanceIdentifier": "d5a004e1-a764-33ee-ee15-5a8383978e0c"
+                        },
+                        "destination": {
+                            "id": "49f4aa53-75f2-39ce-a664-1a622c26c4de",
+                            "type": "PROCESSOR",
+                            "groupId": "bbc9269c-6803-38da-8bb6-1986e2fd22b0",
+                            "name": "InvokeHTTP",
+                            "comments": "",
+                            "instanceIdentifier": "2c3f15db-01a2-1000-9d36-4d990a13f079"
+                        },
+                        "labelIndex": 0,
+                        "zIndex": 1,
+                        "selectedRelationships": [
+                            "success"
+                        ],
+                        "backPressureObjectThreshold": 10000,
+                        "backPressureDataSizeThreshold": "1 GB",
+                        "flowFileExpiration": "0 sec",
+                        "prioritizers": [],
+                        "bends": [],
+                        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+                        "partitioningAttribute": "",
+                        "loadBalanceCompression": "DO_NOT_COMPRESS",
+                        "componentType": "CONNECTION",
+                        "groupIdentifier": "bbc9269c-6803-38da-8bb6-1986e2fd22b0"
+                    }
+                ],
+                "labels": [],
+                "funnels": [],
+                "controllerServices": [],
+                "defaultFlowFileExpiration": "0 sec",
+                "defaultBackPressureObjectThreshold": 10000,
+                "defaultBackPressureDataSizeThreshold": "1 GB",
+                "scheduledState": "ENABLED",
+                "executionEngine": "INHERITED",
+                "maxConcurrentTasks": 1,
+                "statelessFlowTimeout": "1 min",
+                "flowFileConcurrency": "UNBOUNDED",
+                "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+                "componentType": "PROCESS_GROUP",
+                "groupIdentifier": "64291874-10c3-3a28-80ea-e9a3b1ae672a"
+            },
+            {
+                "identifier": "2c5fe361-01a2-1000-6c50-a55aebca9910",
+                "instanceIdentifier": "df45a2fc-9386-3522-f8ed-095ccdc1cb0d",
+                "name": "Part 1 - Ingestion - Arbeitnow",
+                "comments": "",
+                "position": {
+                    "x": 384.0,
+                    "y": 280.0
+                },
+                "processGroups": [],
+                "remoteProcessGroups": [],
+                "processors": [
+                    {
+                        "identifier": "2c5fe364-01a2-1000-4306-c7ca3a88112f",
+                        "instanceIdentifier": "833fc0b5-abb1-3ff8-fd2b-e3099b15b571",
+                        "name": "PutFile",
+                        "comments": "",
+                        "position": {
+                            "x": 1152.0,
+                            "y": 312.0
+                        },
+                        "type": "org.apache.nifi.processors.standard.PutFile",
+                        "bundle": {
+                            "group": "org.apache.nifi",
+                            "artifact": "nifi-standard-nar",
+                            "version": "2.12.0"
+                        },
+                        "properties": {
+                            "Create Missing Directories": "true",
+                            "Resource Transfer Source": "FLOWFILE_CONTENT",
+                            "Directory": "/opt/nifi/nifi-current/data/raw/arbeitnow",
+                            "Conflict Resolution Strategy": "replace"
+                        },
+                        "propertyDescriptors": {},
+                        "style": {},
+                        "schedulingPeriod": "0 sec",
+                        "schedulingStrategy": "TIMER_DRIVEN",
+                        "executionNode": "ALL",
+                        "penaltyDuration": "30 sec",
+                        "yieldDuration": "1 sec",
+                        "bulletinLevel": "WARN",
+                        "runDurationMillis": 0,
+                        "concurrentlySchedulableTaskCount": 1,
+                        "autoTerminatedRelationships": [
+                            "success",
+                            "failure"
+                        ],
+                        "scheduledState": "ENABLED",
+                        "retryCount": 10,
+                        "retriedRelationships": [],
+                        "backoffMechanism": "PENALIZE_FLOWFILE",
+                        "maxBackoffPeriod": "10 mins",
+                        "componentType": "PROCESSOR",
+                        "groupIdentifier": "2c5fe361-01a2-1000-6c50-a55aebca9910"
+                    },
+                    {
+                        "identifier": "2c5fe365-01a2-1000-2e9b-13c6b1b8a888",
+                        "instanceIdentifier": "3c1c2013-e46e-33af-89fb-9cf663c25fb0",
+                        "name": "GenerateFlowFile",
+                        "comments": "",
+                        "position": {
+                            "x": 472.0,
+                            "y": -104.0
+                        },
+                        "type": "org.apache.nifi.processors.standard.GenerateFlowFile",
+                        "bundle": {
+                            "group": "org.apache.nifi",
+                            "artifact": "nifi-standard-nar",
+                            "version": "2.12.0"
+                        },
+                        "properties": {
+                            "File Size": "0B",
+                            "Batch Size": "1",
+                            "Unique FlowFiles": "false",
+                            "Character Set": "UTF-8",
+                            "Data Format": "Text"
+                        },
+                        "propertyDescriptors": {},
+                        "style": {},
+                        "schedulingPeriod": "1 hour",
+                        "schedulingStrategy": "TIMER_DRIVEN",
+                        "executionNode": "ALL",
+                        "penaltyDuration": "30 sec",
+                        "yieldDuration": "1 sec",
+                        "bulletinLevel": "WARN",
+                        "runDurationMillis": 0,
+                        "concurrentlySchedulableTaskCount": 1,
+                        "autoTerminatedRelationships": [],
+                        "scheduledState": "ENABLED",
+                        "retryCount": 10,
+                        "retriedRelationships": [],
+                        "backoffMechanism": "PENALIZE_FLOWFILE",
+                        "maxBackoffPeriod": "10 mins",
+                        "componentType": "PROCESSOR",
+                        "groupIdentifier": "2c5fe361-01a2-1000-6c50-a55aebca9910"
+                    },
+                    {
+                        "identifier": "2c5fe363-01a2-1000-e161-057fa676c4d2",
+                        "instanceIdentifier": "9a372318-1a82-3725-f9b3-decfedffb7c5",
+                        "name": "UpdateAttribute",
+                        "comments": "",
+                        "position": {
+                            "x": 200.0,
+                            "y": 320.0
+                        },
+                        "type": "org.apache.nifi.processors.attributes.UpdateAttribute",
+                        "bundle": {
+                            "group": "org.apache.nifi",
+                            "artifact": "nifi-update-attribute-nar",
+                            "version": "2.12.0"
+                        },
+                        "properties": {
+                            "filename": "arbeitnow_${now():format('yyyy-MM-dd_HHmmss')}.json",
+                            "Store State": "Do not store state",
+                            "Cache Value Lookup Cache Size": "100"
+                        },
+                        "propertyDescriptors": {},
+                        "style": {},
+                        "schedulingPeriod": "0 sec",
+                        "schedulingStrategy": "TIMER_DRIVEN",
+                        "executionNode": "ALL",
+                        "penaltyDuration": "30 sec",
+                        "yieldDuration": "1 sec",
+                        "bulletinLevel": "WARN",
+                        "runDurationMillis": 25,
+                        "concurrentlySchedulableTaskCount": 1,
+                        "autoTerminatedRelationships": [],
+                        "scheduledState": "ENABLED",
+                        "retryCount": 10,
+                        "retriedRelationships": [],
+                        "backoffMechanism": "PENALIZE_FLOWFILE",
+                        "maxBackoffPeriod": "10 mins",
+                        "componentType": "PROCESSOR",
+                        "groupIdentifier": "2c5fe361-01a2-1000-6c50-a55aebca9910"
+                    },
+                    {
+                        "identifier": "2c5fe362-01a2-1000-1f37-f22afe069657",
+                        "instanceIdentifier": "e7cb1e73-0e63-3221-006e-03740047bc33",
+                        "name": "InvokeHTTP",
+                        "comments": "",
+                        "position": {
+                            "x": 1192.0,
+                            "y": 16.0
+                        },
+                        "type": "org.apache.nifi.processors.standard.InvokeHTTP",
+                        "bundle": {
+                            "group": "org.apache.nifi",
+                            "artifact": "nifi-standard-nar",
+                            "version": "2.12.0"
+                        },
+                        "properties": {
+                            "Request Content-Encoding": "DISABLED",
+                            "Request Multipart Form-Data Filename Enabled": "true",
+                            "Request Chunked Transfer-Encoding Enabled": "false",
+                            "HTTP/2 Disabled": "False",
+                            "Connection Timeout": "5 secs",
+                            "Response Cookie Strategy": "DISABLED",
+                            "Socket Read Timeout": "15 secs",
+                            "Socket Idle Connections": "5",
+                            "Request Body Enabled": "true",
+                            "OAuth2 Access Token Refresh Strategy": "ON_TOKEN_EXPIRATION",
+                            "HTTP URL": "https://www.arbeitnow.com/api/job-board-api",
+                            "Socket Idle Timeout": "5 mins",
+                            "Response Redirects Enabled": "True",
+                            "Socket Write Timeout": "15 secs",
+                            "Response FlowFile Naming Strategy": "RANDOM",
+                            "Response Cache Enabled": "false",
+                            "Request Date Header Enabled": "True",
+                            "Request Failure Penalization Enabled": "false",
+                            "Response Body Attribute Size": "256",
+                            "Response Generation Required": "false",
+                            "Response Header Request Attributes Enabled": "false",
+                            "HTTP Method": "GET",
+                            "Request Content-Type": "${mime.type}",
+                            "Request Digest Authentication Enabled": "false",
+                            "Response Cache Size": "10MB",
+                            "Response Body Ignored": "false"
+                        },
+                        "propertyDescriptors": {},
+                        "style": {},
+                        "schedulingPeriod": "0 sec",
+                        "schedulingStrategy": "TIMER_DRIVEN",
+                        "executionNode": "ALL",
+                        "penaltyDuration": "30 sec",
+                        "yieldDuration": "1 sec",
+                        "bulletinLevel": "WARN",
+                        "runDurationMillis": 0,
+                        "concurrentlySchedulableTaskCount": 1,
+                        "autoTerminatedRelationships": [
+                            "No Retry",
+                            "Retry",
+                            "Original",
+                            "Failure"
+                        ],
+                        "scheduledState": "ENABLED",
+                        "retryCount": 10,
+                        "retriedRelationships": [],
+                        "backoffMechanism": "PENALIZE_FLOWFILE",
+                        "maxBackoffPeriod": "10 mins",
+                        "componentType": "PROCESSOR",
+                        "groupIdentifier": "2c5fe361-01a2-1000-6c50-a55aebca9910"
+                    }
+                ],
+                "inputPorts": [],
+                "outputPorts": [],
+                "connections": [
+                    {
+                        "identifier": "2c5fe366-01a2-1000-2022-eca291ab129e",
+                        "instanceIdentifier": "7da2b691-625e-314b-cc7f-0c9a077b3bc1",
+                        "name": "",
+                        "source": {
+                            "id": "2c5fe362-01a2-1000-1f37-f22afe069657",
+                            "type": "PROCESSOR",
+                            "groupId": "2c5fe361-01a2-1000-6c50-a55aebca9910",
+                            "name": "InvokeHTTP",
+                            "comments": "",
+                            "instanceIdentifier": "e7cb1e73-0e63-3221-006e-03740047bc33"
+                        },
+                        "destination": {
+                            "id": "2c5fe363-01a2-1000-e161-057fa676c4d2",
+                            "type": "PROCESSOR",
+                            "groupId": "2c5fe361-01a2-1000-6c50-a55aebca9910",
+                            "name": "UpdateAttribute",
+                            "comments": "",
+                            "instanceIdentifier": "9a372318-1a82-3725-f9b3-decfedffb7c5"
+                        },
+                        "labelIndex": 0,
+                        "zIndex": 2,
+                        "selectedRelationships": [
+                            "Response"
+                        ],
+                        "backPressureObjectThreshold": 10000,
+                        "backPressureDataSizeThreshold": "1 GB",
+                        "flowFileExpiration": "0 sec",
+                        "prioritizers": [],
+                        "bends": [],
+                        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+                        "partitioningAttribute": "",
+                        "loadBalanceCompression": "DO_NOT_COMPRESS",
+                        "componentType": "CONNECTION",
+                        "groupIdentifier": "2c5fe361-01a2-1000-6c50-a55aebca9910"
+                    },
+                    {
+                        "identifier": "2c5fe367-01a2-1000-3c42-026835e24e8a",
+                        "instanceIdentifier": "3c2164d4-2fb9-3b93-d7b4-09b48d46d1b8",
+                        "name": "",
+                        "source": {
+                            "id": "2c5fe363-01a2-1000-e161-057fa676c4d2",
+                            "type": "PROCESSOR",
+                            "groupId": "2c5fe361-01a2-1000-6c50-a55aebca9910",
+                            "name": "UpdateAttribute",
+                            "comments": "",
+                            "instanceIdentifier": "9a372318-1a82-3725-f9b3-decfedffb7c5"
+                        },
+                        "destination": {
+                            "id": "2c5fe364-01a2-1000-4306-c7ca3a88112f",
+                            "type": "PROCESSOR",
+                            "groupId": "2c5fe361-01a2-1000-6c50-a55aebca9910",
+                            "name": "PutFile",
+                            "comments": "",
+                            "instanceIdentifier": "833fc0b5-abb1-3ff8-fd2b-e3099b15b571"
+                        },
+                        "labelIndex": 0,
+                        "zIndex": 3,
+                        "selectedRelationships": [
+                            "success"
+                        ],
+                        "backPressureObjectThreshold": 10000,
+                        "backPressureDataSizeThreshold": "1 GB",
+                        "flowFileExpiration": "0 sec",
+                        "prioritizers": [],
+                        "bends": [],
+                        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+                        "partitioningAttribute": "",
+                        "loadBalanceCompression": "DO_NOT_COMPRESS",
+                        "componentType": "CONNECTION",
+                        "groupIdentifier": "2c5fe361-01a2-1000-6c50-a55aebca9910"
+                    },
+                    {
+                        "identifier": "2c5fe368-01a2-1000-f27f-f2d31bf788c7",
+                        "instanceIdentifier": "9fd25abd-1a3d-3813-66e6-c92a25638038",
+                        "name": "",
+                        "source": {
+                            "id": "2c5fe365-01a2-1000-2e9b-13c6b1b8a888",
+                            "type": "PROCESSOR",
+                            "groupId": "2c5fe361-01a2-1000-6c50-a55aebca9910",
+                            "name": "GenerateFlowFile",
+                            "comments": "",
+                            "instanceIdentifier": "3c1c2013-e46e-33af-89fb-9cf663c25fb0"
+                        },
+                        "destination": {
+                            "id": "2c5fe362-01a2-1000-1f37-f22afe069657",
+                            "type": "PROCESSOR",
+                            "groupId": "2c5fe361-01a2-1000-6c50-a55aebca9910",
+                            "name": "InvokeHTTP",
+                            "comments": "",
+                            "instanceIdentifier": "e7cb1e73-0e63-3221-006e-03740047bc33"
+                        },
+                        "labelIndex": 0,
+                        "zIndex": 1,
+                        "selectedRelationships": [
+                            "success"
+                        ],
+                        "backPressureObjectThreshold": 10000,
+                        "backPressureDataSizeThreshold": "1 GB",
+                        "flowFileExpiration": "0 sec",
+                        "prioritizers": [],
+                        "bends": [],
+                        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+                        "partitioningAttribute": "",
+                        "loadBalanceCompression": "DO_NOT_COMPRESS",
+                        "componentType": "CONNECTION",
+                        "groupIdentifier": "2c5fe361-01a2-1000-6c50-a55aebca9910"
+                    }
+                ],
+                "labels": [],
+                "funnels": [],
+                "controllerServices": [],
+                "defaultFlowFileExpiration": "0 sec",
+                "defaultBackPressureObjectThreshold": 10000,
+                "defaultBackPressureDataSizeThreshold": "1 GB",
+                "scheduledState": "ENABLED",
+                "executionEngine": "INHERITED",
+                "maxConcurrentTasks": 1,
+                "statelessFlowTimeout": "1 min",
+                "flowFileConcurrency": "UNBOUNDED",
+                "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+                "componentType": "PROCESS_GROUP",
+                "groupIdentifier": "64291874-10c3-3a28-80ea-e9a3b1ae672a"
+            }
+        ],
+        "remoteProcessGroups": [],
+        "processors": [],
+        "inputPorts": [],
+        "outputPorts": [],
+        "connections": [],
+        "labels": [],
+        "funnels": [],
+        "controllerServices": [],
+        "defaultFlowFileExpiration": "0 sec",
+        "defaultBackPressureObjectThreshold": 10000,
+        "defaultBackPressureDataSizeThreshold": "1 GB",
+        "scheduledState": "ENABLED",
+        "executionEngine": "INHERITED",
+        "maxConcurrentTasks": 1,
+        "statelessFlowTimeout": "1 min",
+        "flowFileConcurrency": "UNBOUNDED",
+        "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+        "componentType": "PROCESS_GROUP"
+    }
+}

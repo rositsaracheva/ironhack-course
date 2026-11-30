@@ -1,0 +1,1750 @@
+{
+  "datasets": [
+    {
+      "name": "ds_jobs",
+      "displayName": "Job Postings (Gold Fact)",
+      "queryLines": [
+        "SELECT\n",
+        "  job_id,\n",
+        "  source_name,\n",
+        "  title,\n",
+        "  company_name,\n",
+        "  country,\n",
+        "  CASE\n",
+        "    WHEN country IN ('Germany', 'United States', 'United Kingdom', 'France', 'Netherlands', 'Europe', 'Canada', 'Spain', 'Brazil', 'Mexico') THEN country\n",
+        "    ELSE 'Other / Worldwide'\n",
+        "  END AS country_group,\n",
+        "  work_mode,\n",
+        "  employment_type,\n",
+        "  seniority,\n",
+        "  CASE WHEN is_data_role THEN 'Data Roles' ELSE 'Other Tech Roles' END AS role_scope,\n",
+        "  role_category,\n",
+        "  CASE WHEN is_data_role THEN 1 ELSE 0 END AS data_role_flag,\n",
+        "  CASE WHEN work_mode = 'remote' THEN 1.0 ELSE 0.0 END AS remote_flag,\n",
+        "  salary_mid_eur_yr,\n",
+        "  skill_count,\n",
+        "  array_join(skills, ', ') AS skills_list,\n",
+        "  published_date,\n",
+        "  job_url\n",
+        "FROM fact_job_posting\n",
+        "ORDER BY is_data_role DESC, salary_mid_eur_yr DESC NULLS LAST, published_date DESC\n"
+      ],
+      "columns": [
+        {
+          "displayName": "Total Jobs",
+          "description": "Count of unique deduplicated job postings",
+          "expression": "COUNT(`job_id`)"
+        },
+        {
+          "displayName": "Data Roles",
+          "description": "Count of Data Engineering, Data Science & AI, and Data Analytics roles",
+          "expression": "SUM(`data_role_flag`)"
+        },
+        {
+          "displayName": "Remote Share",
+          "description": "Share of jobs classified as remote (0-1 scale for percentage format)",
+          "expression": "AVG(`remote_flag`)"
+        },
+        {
+          "displayName": "Median Salary EUR",
+          "description": "Median normalised annual salary in EUR",
+          "expression": "PERCENTILE_APPROX(`salary_mid_eur_yr`, 0.5)"
+        },
+        {
+          "displayName": "Avg Salary EUR",
+          "description": "Mean normalised annual salary in EUR",
+          "expression": "AVG(`salary_mid_eur_yr`)"
+        }
+      ]
+    },
+    {
+      "name": "ds_job_skills",
+      "displayName": "Top 15 Skills (Bridge + Fact)",
+      "queryLines": [
+        "WITH top15 AS (\n",
+        "  SELECT skill_name\n",
+        "  FROM dim_skill\n",
+        "  ORDER BY data_role_mentions DESC, total_mentions DESC\n",
+        "  LIMIT 15\n",
+        ")\n",
+        "SELECT\n",
+        "  b.job_id,\n",
+        "  b.skill_name,\n",
+        "  b.skill_category,\n",
+        "  f.work_mode,\n",
+        "  CASE WHEN f.is_data_role THEN 'Data Roles' ELSE 'Other Tech Roles' END AS role_scope,\n",
+        "  f.seniority,\n",
+        "  f.source_name,\n",
+        "  f.salary_mid_eur_yr\n",
+        "FROM bridge_job_skill b\n",
+        "JOIN fact_job_posting f ON b.job_id = f.job_id\n",
+        "JOIN top15 t ON b.skill_name = t.skill_name\n"
+      ]
+    },
+    {
+      "name": "ds_skill_pairs",
+      "displayName": "Top Skill Co-occurrence Pairs (Data Roles)",
+      "queryLines": [
+        "SELECT\n",
+        "  CONCAT(skill_a, ' + ', skill_b) AS skill_pair,\n",
+        "  cooccurrence_count\n",
+        "FROM agg_skill_cooccurrence\n",
+        "ORDER BY cooccurrence_count DESC\n",
+        "LIMIT 15\n"
+      ]
+    },
+    {
+      "name": "ds_dq_health",
+      "displayName": "Data Quality Scorecard",
+      "queryLines": [
+        "SELECT\n",
+        "  run_timestamp,\n",
+        "  check_id,\n",
+        "  layer,\n",
+        "  table_name,\n",
+        "  check_name,\n",
+        "  status,\n",
+        "  CASE WHEN status = 'PASS' THEN 1.0 ELSE 0.0 END AS pass_flag,\n",
+        "  actual_value,\n",
+        "  expected_rule,\n",
+        "  details\n",
+        "FROM dq_pipeline_health\n",
+        "ORDER BY check_id\n"
+      ]
+    },
+    {
+      "name": "ds_dq_layers",
+      "displayName": "Medallion Layer Row Counts",
+      "queryLines": [
+        "SELECT\n",
+        "  layer_order,\n",
+        "  layer,\n",
+        "  table_name,\n",
+        "  row_count\n",
+        "FROM dq_layer_summary\n",
+        "ORDER BY layer_order, row_count DESC\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "market_overview",
+      "displayName": "Market Overview & Salaries",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "overview-header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Job Market Analytics \u2014 Data & Tech Roles (Worldwide)\n",
+                "\n",
+                "Live multi-source lakehouse analytics ingested via **Apache NiFi** (Jobicy, RemoteOK, Arbeitnow, Himalayas) and modelled in **Databricks Unity Catalog** (Bronze \u2192 Silver \u2192 Gold). Use the **Filters** panel to slice by **Work Mode** (`remote`, `hybrid`, `on-site`), **Role Scope** (`Data Roles` vs `Other Tech Roles`), **Seniority**, or **Source**."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-total-jobs",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_jobs",
+                  "fields": [
+                    {
+                      "name": "measure(Total Jobs)",
+                      "expression": "MEASURE(`Total Jobs`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Total Jobs)",
+                  "displayName": "Unique Jobs"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total Unique Jobs",
+                "showDescription": true,
+                "description": "Deduplicated across 4 live APIs"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-data-roles",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_jobs",
+                  "fields": [
+                    {
+                      "name": "measure(Data Roles)",
+                      "expression": "MEASURE(`Data Roles`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Data Roles)",
+                  "displayName": "Data Roles"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Data Roles",
+                "showDescription": true,
+                "description": "Data Eng, Analytics, DS & AI"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-remote-share",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_jobs",
+                  "fields": [
+                    {
+                      "name": "measure(Remote Share)",
+                      "expression": "MEASURE(`Remote Share`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Remote Share)",
+                  "displayName": "Remote %",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Remote Share",
+                "showDescription": true,
+                "description": "Fully remote postings"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-median-salary",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_jobs",
+                  "fields": [
+                    {
+                      "name": "measure(Median Salary EUR)",
+                      "expression": "MEASURE(`Median Salary EUR`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Median Salary EUR)",
+                  "displayName": "Median Salary (EUR/yr)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "EUR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Median Annual Salary",
+                "showDescription": true,
+                "description": "Normalised to EUR/year"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "chart-work-mode-pie",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_jobs",
+                  "fields": [
+                    {
+                      "name": "work_mode",
+                      "expression": "`work_mode`"
+                    },
+                    {
+                      "name": "count(job_id)",
+                      "expression": "COUNT(`job_id`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "count(job_id)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Jobs"
+                },
+                "color": {
+                  "fieldName": "work_mode",
+                  "displayName": "Work Mode",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "remote",
+                        "color": "#009E73"
+                      },
+                      {
+                        "value": "hybrid",
+                        "color": "#E69F00"
+                      },
+                      {
+                        "value": "on-site",
+                        "color": "#0072B2"
+                      }
+                    ]
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Jobs by Work Mode",
+                "showDescription": true,
+                "description": "Click a slice to cross-filter the page"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "chart-role-category-bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_jobs",
+                  "fields": [
+                    {
+                      "name": "role_category",
+                      "expression": "`role_category`"
+                    },
+                    {
+                      "name": "work_mode",
+                      "expression": "`work_mode`"
+                    },
+                    {
+                      "name": "count(job_id)",
+                      "expression": "COUNT(`job_id`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "count(job_id)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Number of Jobs"
+                },
+                "y": {
+                  "fieldName": "role_category",
+                  "displayName": "Role Category",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "work_mode",
+                  "displayName": "Work Mode",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "remote",
+                        "color": "#009E73"
+                      },
+                      {
+                        "value": "hybrid",
+                        "color": "#E69F00"
+                      },
+                      {
+                        "value": "on-site",
+                        "color": "#0072B2"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Jobs by Role Category & Work Mode"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "chart-salary-seniority",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_jobs",
+                  "fields": [
+                    {
+                      "name": "seniority",
+                      "expression": "`seniority`"
+                    },
+                    {
+                      "name": "avg(salary_mid_eur_yr)",
+                      "expression": "AVG(`salary_mid_eur_yr`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`salary_mid_eur_yr` IS NOT NULL"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "seniority",
+                  "displayName": "Seniority Level",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "Junior",
+                        "Mid",
+                        "Senior",
+                        "Lead / Principal",
+                        "Unspecified"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(salary_mid_eur_yr)",
+                  "displayName": "Avg Annual Salary (EUR)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "EUR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Average Annual Salary (EUR) by Seniority",
+                "showDescription": true,
+                "description": "Among postings disclosing salary"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "chart-top-countries",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_jobs",
+                  "fields": [
+                    {
+                      "name": "country_group",
+                      "expression": "`country_group`"
+                    },
+                    {
+                      "name": "work_mode",
+                      "expression": "`work_mode`"
+                    },
+                    {
+                      "name": "count(job_id)",
+                      "expression": "COUNT(`job_id`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "count(job_id)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Jobs"
+                },
+                "y": {
+                  "fieldName": "country_group",
+                  "displayName": "Country / Region",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "work_mode",
+                  "displayName": "Work Mode",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "remote",
+                        "color": "#009E73"
+                      },
+                      {
+                        "value": "hybrid",
+                        "color": "#E69F00"
+                      },
+                      {
+                        "value": "on-site",
+                        "color": "#0072B2"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Top Hiring Countries & Regions"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 10,
+            "width": 6,
+            "height": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "skills_radar",
+      "displayName": "Skills Radar & Job Explorer",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "skills-header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Skills Radar & Interactive Job Explorer\n",
+                "\n",
+                "Explore the **Top 15 most in-demand technical skills**, which tool stacks employers request together (co-occurrence), average EUR pay per skill, and browse live job postings with direct links back to the original job boards."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "chart-top-skills",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_job_skills",
+                  "fields": [
+                    {
+                      "name": "skill_name",
+                      "expression": "`skill_name`"
+                    },
+                    {
+                      "name": "skill_category",
+                      "expression": "`skill_category`"
+                    },
+                    {
+                      "name": "countdistinct(job_id)",
+                      "expression": "COUNT(DISTINCT `job_id`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "countdistinct(job_id)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Job Mentions"
+                },
+                "y": {
+                  "fieldName": "skill_name",
+                  "displayName": "Skill",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "skill_category",
+                  "displayName": "Category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Top 15 In-Demand Skills (by Category)",
+                "showDescription": true,
+                "description": "Filter by Role Scope = 'Data Roles' to focus on Data Engineering"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "chart-skill-pairs",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_skill_pairs",
+                  "fields": [
+                    {
+                      "name": "skill_pair",
+                      "expression": "`skill_pair`"
+                    },
+                    {
+                      "name": "cooccurrence_count",
+                      "expression": "`cooccurrence_count`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "cooccurrence_count",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Data Jobs Mentioning Both"
+                },
+                "y": {
+                  "fieldName": "skill_pair",
+                  "displayName": "Skill Pair",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Top 15 Skill Pairs Requested Together (Data Roles)",
+                "showDescription": true,
+                "description": "Shows the exact modern data stacks hired together"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "chart-salary-by-skill",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_job_skills",
+                  "fields": [
+                    {
+                      "name": "skill_name",
+                      "expression": "`skill_name`"
+                    },
+                    {
+                      "name": "skill_category",
+                      "expression": "`skill_category`"
+                    },
+                    {
+                      "name": "avg(salary_mid_eur_yr)",
+                      "expression": "AVG(`salary_mid_eur_yr`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`salary_mid_eur_yr` IS NOT NULL"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "avg(salary_mid_eur_yr)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Avg Annual Salary (EUR)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "EUR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "skill_name",
+                  "displayName": "Skill",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "skill_category",
+                  "displayName": "Category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Average Annual Salary (EUR) by Top Skill"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "chart-jobs-by-source",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_jobs",
+                  "fields": [
+                    {
+                      "name": "source_name",
+                      "expression": "`source_name`"
+                    },
+                    {
+                      "name": "work_mode",
+                      "expression": "`work_mode`"
+                    },
+                    {
+                      "name": "count(job_id)",
+                      "expression": "COUNT(`job_id`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "mark": {
+                "layout": "group"
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "source_name",
+                  "displayName": "API Source",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "count(job_id)",
+                  "displayName": "Unique Jobs",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "work_mode",
+                  "displayName": "Work Mode",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "remote",
+                        "color": "#009E73"
+                      },
+                      {
+                        "value": "hybrid",
+                        "color": "#E69F00"
+                      },
+                      {
+                        "value": "on-site",
+                        "color": "#0072B2"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Unique Jobs by Source API & Work Mode"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 8,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "table-job-explorer",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_jobs",
+                  "fields": [
+                    {
+                      "name": "title",
+                      "expression": "`title`"
+                    },
+                    {
+                      "name": "company_name",
+                      "expression": "`company_name`"
+                    },
+                    {
+                      "name": "role_category",
+                      "expression": "`role_category`"
+                    },
+                    {
+                      "name": "work_mode",
+                      "expression": "`work_mode`"
+                    },
+                    {
+                      "name": "seniority",
+                      "expression": "`seniority`"
+                    },
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    },
+                    {
+                      "name": "salary_mid_eur_yr",
+                      "expression": "`salary_mid_eur_yr`"
+                    },
+                    {
+                      "name": "skills_list",
+                      "expression": "`skills_list`"
+                    },
+                    {
+                      "name": "source_name",
+                      "expression": "`source_name`"
+                    },
+                    {
+                      "name": "job_url",
+                      "expression": "`job_url`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "title",
+                    "displayName": "Job Title"
+                  },
+                  {
+                    "fieldName": "company_name",
+                    "displayName": "Company"
+                  },
+                  {
+                    "fieldName": "role_category",
+                    "displayName": "Category"
+                  },
+                  {
+                    "fieldName": "work_mode",
+                    "displayName": "Work Mode"
+                  },
+                  {
+                    "fieldName": "seniority",
+                    "displayName": "Seniority"
+                  },
+                  {
+                    "fieldName": "country",
+                    "displayName": "Country"
+                  },
+                  {
+                    "fieldName": "salary_mid_eur_yr",
+                    "displayName": "Salary (EUR/yr)",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "EUR",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "skills_list",
+                    "displayName": "Extracted Skills"
+                  },
+                  {
+                    "fieldName": "source_name",
+                    "displayName": "Source"
+                  },
+                  {
+                    "fieldName": "job_url",
+                    "displayName": "Original Posting",
+                    "link": {
+                      "templatedURL": "{{@}}"
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Job Postings Explorer (with Direct Source Attribution Links)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "pipeline_health",
+      "displayName": "Pipeline Health & DQ",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "dq-header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Pipeline Health & Automated Data Quality Observability\n",
+                "\n",
+                "Every pipeline run automatically validates **completeness, key uniqueness, not-null rules, `work_mode` domain values, EUR salary bounds, star-schema referential integrity, and source URL attribution** across Bronze, Silver, and Gold."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-dq-total",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_dq_health",
+                  "fields": [
+                    {
+                      "name": "count(check_id)",
+                      "expression": "COUNT(`check_id`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "count(check_id)",
+                  "displayName": "Checks Executed"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Automated DQ Checks"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-dq-passed",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_dq_health",
+                  "fields": [
+                    {
+                      "name": "sum(pass_flag)",
+                      "expression": "SUM(`pass_flag`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(pass_flag)",
+                  "displayName": "Passed",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Checks Passed"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-dq-pass-rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_dq_health",
+                  "fields": [
+                    {
+                      "name": "avg(pass_flag)",
+                      "expression": "AVG(`pass_flag`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(pass_flag)",
+                  "displayName": "Pass Rate",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "DQ Pass Rate"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "chart-medallion-rows",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_dq_layers",
+                  "fields": [
+                    {
+                      "name": "table_name",
+                      "expression": "`table_name`"
+                    },
+                    {
+                      "name": "layer",
+                      "expression": "`layer`"
+                    },
+                    {
+                      "name": "row_count",
+                      "expression": "`row_count`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "row_count",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Row Count"
+                },
+                "y": {
+                  "fieldName": "table_name",
+                  "displayName": "Delta Table",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "layer",
+                  "displayName": "Medallion Layer",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Bronze",
+                        "color": "#D55E00"
+                      },
+                      {
+                        "value": "Silver",
+                        "color": "#56B4E9"
+                      },
+                      {
+                        "value": "Gold",
+                        "color": "#E69F00"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Row Counts Across Bronze \u2192 Silver \u2192 Gold Delta Tables"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "table-dq-scorecard",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_dq_health",
+                  "fields": [
+                    {
+                      "name": "check_id",
+                      "expression": "`check_id`"
+                    },
+                    {
+                      "name": "layer",
+                      "expression": "`layer`"
+                    },
+                    {
+                      "name": "table_name",
+                      "expression": "`table_name`"
+                    },
+                    {
+                      "name": "check_name",
+                      "expression": "`check_name`"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "details",
+                      "expression": "`details`"
+                    },
+                    {
+                      "name": "run_timestamp",
+                      "expression": "`run_timestamp`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "check_id",
+                    "displayName": "Check ID"
+                  },
+                  {
+                    "fieldName": "layer",
+                    "displayName": "Layer"
+                  },
+                  {
+                    "fieldName": "table_name",
+                    "displayName": "Target Table"
+                  },
+                  {
+                    "fieldName": "check_name",
+                    "displayName": "Quality Rule"
+                  },
+                  {
+                    "fieldName": "status",
+                    "displayName": "Status",
+                    "style": {
+                      "type": "basic",
+                      "rules": [
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "PASS"
+                            },
+                            "operator": "="
+                          },
+                          "backgroundColor": {
+                            "hex": "#D1FAE5"
+                          }
+                        },
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "FAIL"
+                            },
+                            "operator": "="
+                          },
+                          "backgroundColor": {
+                            "hex": "#FEE2E2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "fieldName": "details",
+                    "displayName": "Result Details"
+                  },
+                  {
+                    "fieldName": "run_timestamp",
+                    "displayName": "Last Run (UTC)"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Automated Data Quality Scorecard (12 Checks)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "global_filters",
+      "displayName": "Filters",
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "filter-work-mode",
+            "queries": [
+              {
+                "name": "q_jobs_work_mode",
+                "query": {
+                  "datasetName": "ds_jobs",
+                  "fields": [
+                    {
+                      "name": "work_mode",
+                      "expression": "`work_mode`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "q_skills_work_mode",
+                "query": {
+                  "datasetName": "ds_job_skills",
+                  "fields": [
+                    {
+                      "name": "work_mode",
+                      "expression": "`work_mode`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "work_mode",
+                    "displayName": "Work Mode (Remote / Hybrid / On-Site) (Jobs)",
+                    "queryName": "q_jobs_work_mode"
+                  },
+                  {
+                    "fieldName": "work_mode",
+                    "displayName": "Work Mode (Remote / Hybrid / On-Site) (Skills)",
+                    "queryName": "q_skills_work_mode"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Work Mode (Remote / Hybrid / On-Site)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter-role-scope",
+            "queries": [
+              {
+                "name": "q_jobs_role_scope",
+                "query": {
+                  "datasetName": "ds_jobs",
+                  "fields": [
+                    {
+                      "name": "role_scope",
+                      "expression": "`role_scope`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "q_skills_role_scope",
+                "query": {
+                  "datasetName": "ds_job_skills",
+                  "fields": [
+                    {
+                      "name": "role_scope",
+                      "expression": "`role_scope`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "role_scope",
+                    "displayName": "Role Scope (Data vs Other Tech) (Jobs)",
+                    "queryName": "q_jobs_role_scope"
+                  },
+                  {
+                    "fieldName": "role_scope",
+                    "displayName": "Role Scope (Data vs Other Tech) (Skills)",
+                    "queryName": "q_skills_role_scope"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Role Scope (Data vs Other Tech)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter-seniority",
+            "queries": [
+              {
+                "name": "q_jobs_seniority",
+                "query": {
+                  "datasetName": "ds_jobs",
+                  "fields": [
+                    {
+                      "name": "seniority",
+                      "expression": "`seniority`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "q_skills_seniority",
+                "query": {
+                  "datasetName": "ds_job_skills",
+                  "fields": [
+                    {
+                      "name": "seniority",
+                      "expression": "`seniority`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "seniority",
+                    "displayName": "Seniority Level (Jobs)",
+                    "queryName": "q_jobs_seniority"
+                  },
+                  {
+                    "fieldName": "seniority",
+                    "displayName": "Seniority Level (Skills)",
+                    "queryName": "q_skills_seniority"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Seniority Level"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter-source",
+            "queries": [
+              {
+                "name": "q_jobs_source_name",
+                "query": {
+                  "datasetName": "ds_jobs",
+                  "fields": [
+                    {
+                      "name": "source_name",
+                      "expression": "`source_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "q_skills_source_name",
+                "query": {
+                  "datasetName": "ds_job_skills",
+                  "fields": [
+                    {
+                      "name": "source_name",
+                      "expression": "`source_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "source_name",
+                    "displayName": "Job Source API (Jobs)",
+                    "queryName": "q_jobs_source_name"
+                  },
+                  {
+                    "fieldName": "source_name",
+                    "displayName": "Job Source API (Skills)",
+                    "queryName": "q_skills_source_name"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Job Source API"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 4,
+            "height": 2
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F8FAFC",
+        "dark": "#0F172A"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#1E293B"
+      },
+      "widgetBorderColor": {
+        "light": "#E2E8F0",
+        "dark": "#334155"
+      },
+      "fontColor": {
+        "light": "#0F172A",
+        "dark": "#F1F5F9"
+      },
+      "selectionColor": {
+        "light": "#0072B2",
+        "dark": "#56B4E9"
+      },
+      "visualizationColors": [
+        "#0072B2",
+        "#009E73",
+        "#E69F00",
+        "#CC79A7",
+        "#D55E00",
+        "#56B4E9",
+        "#3B528B"
+      ],
+      "widgetHeaderAlignment": "LEFT",
+      "widgetCornerRadius": 10
+    }
+  }
+}
