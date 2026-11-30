@@ -1,4 +1,4 @@
-databricks-sdk>=0.38.0
-databricks-sql-connector>=3.4.0
-pandas>=2.0.0
+# Lean requirements for Streamlit Community Cloud (Public Mobile Demo mode)
+# Note: Databricks Apps uses requirements-databricks.txt via deploy_app.sh
 streamlit>=1.38.0
+pandas>=2.0.0

@@ -1,0 +1,5 @@
+# Requirements for Live Databricks Apps deployment (copied as requirements.txt by deploy_app.sh)
+databricks-sdk>=0.38.0
+databricks-sql-connector>=3.4.0
+pandas>=2.0.0
+streamlit>=1.38.0

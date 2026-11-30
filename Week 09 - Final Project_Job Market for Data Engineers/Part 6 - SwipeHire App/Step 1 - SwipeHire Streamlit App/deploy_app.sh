@@ -109,10 +109,11 @@ else:
 EOF
 
 echo "=== 3. Upload App Source Code to Databricks Workspace ==="
-# I copy only the clean app files (+ .streamlit theme config) into a temp staging folder
+# I copy only the clean app files (+ .streamlit theme config + Databricks requirements) into a temp staging folder
 STAGE_DIR=$(mktemp -d)
 trap 'rm -rf "$STAGE_DIR"' EXIT
-cp "$SCRIPT_DIR/app.py" "$SCRIPT_DIR/backend.py" "$SCRIPT_DIR/app.yaml" "$SCRIPT_DIR/requirements.txt" "$STAGE_DIR/"
+cp "$SCRIPT_DIR/app.py" "$SCRIPT_DIR/backend.py" "$SCRIPT_DIR/app.yaml" "$STAGE_DIR/"
+cp "$SCRIPT_DIR/requirements-databricks.txt" "$STAGE_DIR/requirements.txt"
 cp -r "$SCRIPT_DIR/.streamlit" "$STAGE_DIR/"
 
 "$DATABRICKS_BIN" workspace mkdirs --profile "$PROFILE" "$WS_APP_DIR"
