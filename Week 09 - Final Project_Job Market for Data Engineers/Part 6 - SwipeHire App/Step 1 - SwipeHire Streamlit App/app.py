@@ -394,20 +394,22 @@ with st.expander("🎛️ Filters & Profile Settings (Work Mode, Custom Skills, 
         custom_sal = c3.number_input("Min Salary (EUR/yr)", min_value=20000, max_value=250000, value=45000, step=5000)
 
 
-# Session state for skipped cards & Mutual Match celebration
+# Session state for skipped cards, custom-profile saved jobs & Mutual Match celebration
 st.session_state.setdefault("skipped_keys", set())
+st.session_state.setdefault("custom_saved_jobs", [])
 st.session_state.setdefault("last_mutual_match", None)
+st.session_state.setdefault("last_saved_notice", None)
 
 seeker_likes = set(
     zip(
-        swipes_df.loc[(swipes_df["actor_role"] == "job_seeker") & (swipes_df["direction"] == "right"), "candidate_id"],
-        swipes_df.loc[(swipes_df["actor_role"] == "job_seeker") & (swipes_df["direction"] == "right"), "job_id"],
+        swipes_df.loc[(swipes_df["actor_role"] == "job_seeker") & (swipes_df["direction"] == "right"), "candidate_id"].astype(str),
+        swipes_df.loc[(swipes_df["actor_role"] == "job_seeker") & (swipes_df["direction"] == "right"), "job_id"].astype(str),
     )
 )
 recruiter_likes = set(
     zip(
-        swipes_df.loc[(swipes_df["actor_role"] == "recruiter") & (swipes_df["direction"] == "right"), "candidate_id"],
-        swipes_df.loc[(swipes_df["actor_role"] == "recruiter") & (swipes_df["direction"] == "right"), "job_id"],
+        swipes_df.loc[(swipes_df["actor_role"] == "recruiter") & (swipes_df["direction"] == "right"), "candidate_id"].astype(str),
+        swipes_df.loc[(swipes_df["actor_role"] == "recruiter") & (swipes_df["direction"] == "right"), "job_id"].astype(str),
     )
 )
 
@@ -418,6 +420,9 @@ if st.session_state["last_mutual_match"]:
         unsafe_allow_html=True,
     )
     st.session_state["last_mutual_match"] = None
+elif st.session_state["last_saved_notice"]:
+    st.success(f"💚 Saved **{st.session_state['last_saved_notice']}** to your shortlist! Check **💞 Matches & Coach** anytime.")
+    st.session_state["last_saved_notice"] = None
 
 
 # ==============================================================================
@@ -457,8 +462,11 @@ if app_mode == "👩‍💻 Swipe Jobs":
     with c_card:
         top_l, top_r = st.columns([2.5, 1.3])
         top_l.markdown(f"**Jobs matching your filters:** `{len(filtered)}` left")
-        if not use_custom_profile and top_r.button("🔄 Reset Swipes", use_container_width=True):
-            backend.reset_my_swipes("job_seeker", candidate_id=active_cand_id)
+        if top_r.button("🔄 Reset Swipes", use_container_width=True):
+            if not use_custom_profile:
+                backend.reset_my_swipes("job_seeker", candidate_id=active_cand_id)
+            else:
+                st.session_state["custom_saved_jobs"] = []
             st.session_state["skipped_keys"] = {k for k in st.session_state["skipped_keys"] if not k.startswith(f"js:{active_cand_id}:")}
             st.rerun()
 
@@ -517,13 +525,26 @@ if app_mode == "👩‍💻 Swipe Jobs":
                 st.rerun()
 
             if btn_r.button("💚 Like / Save", type="primary", use_container_width=True):
+                jid = str(card["job_id"])
                 if not use_custom_profile:
-                    backend.record_swipe("job_seeker", active_cand_id, card["job_id"], "right")
-                    if (active_cand_id, card["job_id"]) in recruiter_likes:
+                    backend.record_swipe("job_seeker", str(active_cand_id), jid, "right")
+                    if (str(active_cand_id), jid) in recruiter_likes:
                         st.session_state["last_mutual_match"] = f"{card['job_title']} at {card['company_name']} ({score}% match)!"
+                    else:
+                        st.session_state["last_saved_notice"] = f"{card['job_title']} at {card['company_name']}"
                 else:
-                    st.session_state["skipped_keys"].add(f"js:{active_cand_id}:{card['job_id']}")
-                    st.toast(f"Saved {card['job_title']}!")
+                    # Save custom-profile liked jobs into session state so they appear in Saved Jobs Shortlist too!
+                    st.session_state["skipped_keys"].add(f"js:{active_cand_id}:{jid}")
+                    if not any(x["job_id"] == jid for x in st.session_state["custom_saved_jobs"]):
+                        st.session_state["custom_saved_jobs"].insert(0, {
+                            "job_id": jid,
+                            "job_title": str(card["job_title"]),
+                            "company_name": str(card["company_name"]),
+                            "work_mode": str(card["work_mode"]),
+                            "match_score": int(score),
+                            "job_url": str(card.get("job_url") or ""),
+                        })
+                    st.session_state["last_saved_notice"] = f"{card['job_title']} at {card['company_name']}"
                 st.rerun()
 
             with st.expander("📄 Score Breakdown, Description & Apply Link"):
@@ -637,9 +658,11 @@ elif app_mode == "🧑‍💼 Recruiter":
                     st.session_state["skipped_keys"].add(f"rec:{selected_job_id}:{c['candidate_id']}")
                     st.rerun()
                 if b_r.button("💚 Shortlist", type="primary", use_container_width=True):
-                    backend.record_swipe("recruiter", c["candidate_id"], selected_job_id, "right")
-                    if (c["candidate_id"], selected_job_id) in seeker_likes:
+                    backend.record_swipe("recruiter", str(c["candidate_id"]), str(selected_job_id), "right")
+                    if (str(c["candidate_id"]), str(selected_job_id)) in seeker_likes:
                         st.session_state["last_mutual_match"] = f"{c['candidate_name']} ↔ {selected_job['title']} ({score}% match)!"
+                    else:
+                        st.session_state["last_saved_notice"] = f"{c['candidate_name']} for {selected_job['title']}"
                     st.rerun()
 
 
@@ -652,7 +675,7 @@ elif app_mode == "💞 Matches & Coach":
 
     if mutual_pairs:
         mutual_df = matches_df[
-            matches_df.apply(lambda r: (r["candidate_id"], r["job_id"]) in mutual_pairs, axis=1)
+            matches_df.apply(lambda r: (str(r["candidate_id"]), str(r["job_id"])) in mutual_pairs, axis=1)
         ].copy()
         st.success(f"🎉 **{len(mutual_df)} Mutual Match(es)** ready to interview!")
         display_mut = mutual_df[[
@@ -672,17 +695,42 @@ elif app_mode == "💞 Matches & Coach":
     col_s1, col_s2 = st.columns(2)
     with col_s1:
         st.subheader("💚 Saved Jobs Shortlist")
-        my_liked_ids = {jid for cid, jid in seeker_likes if cid == selected_cand_id}
-        my_saved = matches_df[(matches_df["candidate_id"] == selected_cand_id) & (matches_df["job_id"].isin(my_liked_ids))]
-        if my_saved.empty:
-            st.caption("No saved jobs yet. Swipe right in **Swipe Jobs**!")
+        if use_custom_profile:
+            if not st.session_state["custom_saved_jobs"]:
+                st.caption("No saved jobs yet for your custom profile. Tap **💚 Like / Save** in **Swipe Jobs**!")
+            else:
+                custom_saved_df = pd.DataFrame(st.session_state["custom_saved_jobs"])
+                st.dataframe(
+                    custom_saved_df[["job_title", "company_name", "work_mode", "match_score", "job_url"]],
+                    use_container_width=True,
+                    hide_index=True,
+                    column_config={"job_url": st.column_config.LinkColumn("Apply")},
+                )
         else:
-            st.dataframe(
-                my_saved[["job_title", "company_name", "work_mode", "match_score", "job_url"]],
-                use_container_width=True,
-                hide_index=True,
-                column_config={"job_url": st.column_config.LinkColumn("Apply")},
-            )
+            my_liked_ids = {jid for cid, jid in seeker_likes if cid == str(selected_cand_id)}
+            my_saved = matches_df[
+                (matches_df["candidate_id"].astype(str) == str(selected_cand_id))
+                & (matches_df["job_id"].astype(str).isin(my_liked_ids))
+            ]
+            # Also include any custom-profile saved jobs if the user switched back
+            if my_saved.empty and st.session_state["custom_saved_jobs"]:
+                custom_saved_df = pd.DataFrame(st.session_state["custom_saved_jobs"])
+                st.caption("Showing jobs you saved while using **Custom Skills**:")
+                st.dataframe(
+                    custom_saved_df[["job_title", "company_name", "work_mode", "match_score", "job_url"]],
+                    use_container_width=True,
+                    hide_index=True,
+                    column_config={"job_url": st.column_config.LinkColumn("Apply")},
+                )
+            elif my_saved.empty:
+                st.caption("No saved jobs yet. Tap **💚 Like / Save** in **Swipe Jobs**!")
+            else:
+                st.dataframe(
+                    my_saved[["job_title", "company_name", "work_mode", "match_score", "job_url"]],
+                    use_container_width=True,
+                    hide_index=True,
+                    column_config={"job_url": st.column_config.LinkColumn("Apply")},
+                )
 
     with col_s2:
         st.subheader("📚 Skill Gap Coach")
@@ -694,6 +742,20 @@ elif app_mode == "💞 Matches & Coach":
             st.bar_chart(gap_df.set_index("Missing Skill"), color="#0072B2")
         else:
             st.caption("No skill gaps detected!")
+
+    st.divider()
+    st.subheader("🧑‍💼 Recruiter Shortlisted Candidates")
+    rec_saved = matches_df[
+        matches_df.apply(lambda r: (str(r["candidate_id"]), str(r["job_id"])) in recruiter_likes, axis=1)
+    ]
+    if rec_saved.empty:
+        st.caption("No candidates shortlisted by recruiters yet.")
+    else:
+        st.dataframe(
+            rec_saved[["candidate_name", "candidate_headline", "job_title", "company_name", "match_score", "match_tier"]],
+            use_container_width=True,
+            hide_index=True,
+        )
 
 
 # ==============================================================================
