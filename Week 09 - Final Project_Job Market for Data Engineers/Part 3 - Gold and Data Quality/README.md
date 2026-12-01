@@ -9,7 +9,7 @@
 | Step | What I did | Folder / file |
 | :--- | :--- | :--- |
 | 1 | Build the Gold Star Schema (`dim_company`, `dim_location`, `dim_skill`, `dim_date`, `fact_job_posting`, `bridge_job_skill`) + analytics marts (`agg_skill_demand`, `agg_skill_cooccurrence`) | [`Step 1 - Gold Star Schema/01_gold_star_schema.sql`](./Step%201%20-%20Gold%20Star%20Schema/01_gold_star_schema.sql) & [`images/p3_step1_gold_skill_cooccurrence.png`](./images/p3_step1_gold_skill_cooccurrence.png) |
-| 2 | Run 12 automated Data Quality & Referential Integrity checks across Bronze, Silver, and Gold (`dq_pipeline_health` & `dq_layer_summary` — **12/12 PASS**) | [`Step 2 - Data Quality Checks/02_data_quality_checks.py`](./Step%202%20-%20Data%20Quality%20Checks/02_data_quality_checks.py) & [`images/p3_step2_dq_scorecard.jpg`](./images/p3_step2_dq_scorecard.jpg) |
+| 2 | Run 12 automated Data Quality & Referential Integrity checks across Bronze, Silver, and Gold (`dq_pipeline_health` & `dq_layer_summary` — **12/12 PASS**) | [`Step 2 - Data Quality Checks/02_data_quality_checks.py`](./Step%202%20-%20Data%20Quality%20Checks/02_data_quality_checks.py) & [`images/p3_step2_dq_layer_summary.png`](./images/p3_step2_dq_layer_summary.png) |
 
 Screenshots for this part go in [`images/`](./images), named `p3_stepX_description.png`.
 
@@ -29,4 +29,4 @@ Screenshots for this part go in [`images/`](./images), named `p3_stepX_descripti
 - **Notebook:** [`Step 2 - Data Quality Checks/02_data_quality_checks.py`](./Step%202%20-%20Data%20Quality%20Checks/02_data_quality_checks.py) — imported into Databricks at `/Users/rosisaracheva@gmail.com/Job_Market_Project/Part 3 - Step 2 - Data Quality Checks` and run on Serverless compute.
 - **Check:** **12/12 checks PASSED (`DQ-01` through `DQ-12`)!** Verified both `workspace.jm_gold.dq_pipeline_health` and `workspace.jm_gold.dq_layer_summary` exist as managed Delta tables in Unity Catalog (10 total Gold tables now live). Part 3 is complete!
 
-![Part 3 - Step 2: Automated Data Quality Scorecard (12/12 PASS)](./images/p3_step2_dq_scorecard.jpg)
+![Part 3 - Step 2: Medallion Layer Row Counts & Automated DQ Verification (12/12 PASS)](./images/p3_step2_dq_layer_summary.png)

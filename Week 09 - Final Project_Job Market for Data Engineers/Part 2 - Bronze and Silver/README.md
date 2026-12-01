@@ -8,7 +8,7 @@
 
 | Step | What I did | Folder / file |
 | :--- | :--- | :--- |
-| 1 | Load all 4 raw JSON sources from Volume into 4 Bronze Delta tables (`workspace.jm_bronze.*_jobs_raw`, 503 total rows) | [`Step 1 - Bronze Ingestion/01_bronze_ingest.py`](./Step%201%20-%20Bronze%20Ingestion/01_bronze_ingest.py) & [`images/p2_step1_bronze_tables.jpg`](./images/p2_step1_bronze_tables.jpg) |
+| 1 | Load all 4 raw JSON sources from Volume into 4 Bronze Delta tables (`workspace.jm_bronze.*_jobs_raw`, 503 total rows) | [`Step 1 - Bronze Ingestion/01_bronze_ingest.py`](./Step%201%20-%20Bronze%20Ingestion/01_bronze_ingest.py) & [`images/p2_step1_bronze_tables.png`](./images/p2_step1_bronze_tables.png) |
 | 2 | Parse, clean, deduplicate, derive `work_mode`, normalise salaries to EUR/year, and extract 50+ skills into Silver (`workspace.jm_silver.jobs_clean` & `job_skills`) | [`Step 2 - Silver Clean and Enrich/02_silver_transform.py`](./Step%202%20-%20Silver%20Clean%20and%20Enrich/02_silver_transform.py) & [`images/p2_step2_silver_top_skills.png`](./images/p2_step2_silver_top_skills.png) |
 
 Screenshots for this part go in [`images/`](./images), named `p2_stepX_description.png`.
@@ -26,7 +26,7 @@ Screenshots for this part go in [`images/`](./images), named `p2_stepX_descripti
   - `workspace.jm_bronze.arbeitnow_jobs_raw`: **300 rows** (`arbeitnow_2026-11-30_121528.json`)
   - `workspace.jm_bronze.himalayas_jobs_raw`: **20 rows** (`himalayas_2026-11-30_123048.json`)
 
-![Part 2 - Step 1: Bronze Delta Tables Verification](./images/p2_step1_bronze_tables.jpg)
+![Part 2 - Step 1: Bronze Delta Tables Verification](./images/p2_step1_bronze_tables.png)
 
 ### Step 2 — Clean, Deduplicate, and Enrich into Silver Delta tables
 - **Why:** The Silver layer combines all 4 different API schemas into one clean, trustworthy dataset ready for Gold modeling and matching. Here I strip HTML from job descriptions, derive `work_mode` (`remote` / `hybrid` / `on-site`), classify `is_data_role` and `role_category`, normalise seniority and countries, convert hourly/monthly salaries and foreign currencies into annual EUR (`salary_mid_eur_yr`), extract 50+ curated Data Engineering & Tech skills using word-boundary regexes, and deduplicate postings.

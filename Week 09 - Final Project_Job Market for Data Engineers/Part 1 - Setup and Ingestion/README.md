@@ -14,8 +14,8 @@
 | 4 | Started Docker Desktop | *(no files, only notes below)* |
 | 5 | Started a separate NiFi for this project | [`Step 5 - NiFi Docker Setup/`](./Step%205%20-%20NiFi%20Docker%20Setup) (`docker-compose.yml`, `.env.example`, `data/`) |
 | 6 | Tested the APIs and selected the 4 sources (dropped Remotive) | *(no files, documented in Step 6 below)* |
-| 7 | Built and ran the **Jobicy** ingestion flow in NiFi (83 raw jobs) | [`images/p1_step7_jobicy_flow.jpg`](./images/p1_step7_jobicy_flow.jpg) & `data/raw/jobicy/` |
-| 8 | Cloned the flow for **RemoteOK**, **Arbeitnow**, and **Himalayas** (503 total raw jobs) + backed up NiFi flow JSON | [`Step 8 - NiFi Ingestion Flows/nifi_all_4_sources_flow.json`](./Step%208%20-%20NiFi%20Ingestion%20Flows/nifi_all_4_sources_flow.json) & [`images/p1_step8_nifi_all_4_sources.jpg`](./images/p1_step8_nifi_all_4_sources.jpg) |
+| 7 | Built and ran the **Jobicy** ingestion flow in NiFi (83 raw jobs) | [`images/p1_step7_jobicy_flow.png`](./images/p1_step7_jobicy_flow.png) & `data/raw/jobicy/` |
+| 8 | Cloned the flow for **RemoteOK**, **Arbeitnow**, and **Himalayas** (503 total raw jobs) + backed up NiFi flow JSON | [`Step 8 - NiFi Ingestion Flows/nifi_all_4_sources_flow.json`](./Step%208%20-%20NiFi%20Ingestion%20Flows/nifi_all_4_sources_flow.json) & [`images/p1_step8_nifi_all_4_sources.png`](./images/p1_step8_nifi_all_4_sources.png) |
 | 9 | Upload all raw JSON files into Databricks Volume `workspace.jm_bronze.raw_files` | [`Step 9 - Upload Raw Files to Databricks/upload_raw_to_databricks.sh`](./Step%209%20-%20Upload%20Raw%20Files%20to%20Databricks/upload_raw_to_databricks.sh) |
 
 Screenshots for this part go in [`images/`](./images), named `p1_stepX_description.png`.
@@ -120,7 +120,7 @@ I reorganised the project into one folder per **Part**, so I always know which f
   - Verified the output file on my Mac: `Step 5 - NiFi Docker Setup/data/raw/jobicy/jobicy_2026-11-30_120203.json` (629,219 bytes, **83 valid JSON job postings**, e.g. *Senior Data Engineer - Data Infra* at Dandy, 133,600–167,000 CAD).
   - Note: on my first try I accidentally placed `GenerateFlowFile` on the root canvas outside the Process Group and missed checking `Retry` on `InvokeHTTP` — verifying the flow caught both immediately before running!
 
-![Part 1 - Step 7: Jobicy Ingestion Flow in NiFi](./images/p1_step7_jobicy_flow.jpg)
+![Part 1 - Step 7: Jobicy Ingestion Flow in NiFi](./images/p1_step7_jobicy_flow.png)
 
 ### Step 8 — Clone the NiFi flow for RemoteOK, Arbeitnow, and Himalayas
 - **Why:** Instead of rebuilding 4 processors from scratch for each source, I cloned my working `Part 1 - Ingestion - Jobicy` Process Group 3 times on the main `NiFi Flow` canvas and updated only 3 properties (`HTTP URL`, `filename`, and `Directory`) per source. This keeps my ingestion architecture modular, clean, and easy to extend.
@@ -136,7 +136,7 @@ I reorganised the project into one folder per **Part**, so I always know which f
 
 - **Backup:** I exported the full NiFi flow definition (`flow.json.gz` from inside the container, formatted cleanly as JSON) to [`Step 8 - NiFi Ingestion Flows/nifi_all_4_sources_flow.json`](./Step%208%20-%20NiFi%20Ingestion%20Flows/nifi_all_4_sources_flow.json) so my NiFi design is version-controlled in Git and can never be lost if Docker restarts.
 
-![Part 1 - Step 8: All 4 NiFi Ingestion Process Groups](./images/p1_step8_nifi_all_4_sources.jpg)
+![Part 1 - Step 8: All 4 NiFi Ingestion Process Groups](./images/p1_step8_nifi_all_4_sources.png)
 
 ### Step 9 — Upload raw JSON files to Databricks Volume
 - **Why:** Because Databricks Free Edition blocks arbitrary outbound internet calls, NiFi runs locally on my Mac to fetch the 4 APIs. To bridge local storage to Databricks, I wrote a reusable Bash script that uploads all 4 source folders into my Unity Catalog Volume (`/Volumes/workspace/jm_bronze/raw_files/<source>/`) using the Databricks CLI (`job-market` profile).
