@@ -734,14 +734,31 @@ elif app_mode == "💞 Matches & Coach":
 
     with col_s2:
         st.subheader("📚 Skill Gap Coach")
-        cand_matches = matches_df[(matches_df["candidate_id"] == selected_cand_id) & (matches_df["is_data_role"] == True)]
-        gap_counter = collections.Counter(s for skills in cand_matches["missing_skills"] for s in skills)
+        if use_custom_profile:
+            # I calculate the missing skills live for Custom Skills mode by taking all Data Role job skills
+            # and subtracting the skills the user already picked above!
+            cand_skill_set = set(custom_skills)
+            data_jobs_live = jobs_df[
+                (jobs_df["is_data_role"] == True) & (jobs_df["work_mode"].isin(work_mode_filter))
+            ]
+            gap_counter = collections.Counter(
+                s for skills in data_jobs_live["skills"] for s in (skills or []) if s not in cand_skill_set
+            )
+            coach_label = "your Custom Profile"
+        else:
+            # For saved profiles (my profile or the 30 synthetic personas), I aggregate missing_skills from Gold
+            cand_matches = matches_df[
+                (matches_df["candidate_id"] == selected_cand_id) & (matches_df["is_data_role"] == True)
+            ]
+            gap_counter = collections.Counter(s for skills in cand_matches["missing_skills"] for s in skills)
+            coach_label = selected_cand_id
+
         if gap_counter:
             gap_df = pd.DataFrame(gap_counter.most_common(8), columns=["Missing Skill", "Data Jobs Asking For It"])
-            st.caption(f"Top skills to learn next for **{selected_cand_id}**:")
+            st.caption(f"Top skills to learn next for **{coach_label}**:")
             st.bar_chart(gap_df.set_index("Missing Skill"), color="#0072B2")
         else:
-            st.caption("No skill gaps detected!")
+            st.caption("No skill gaps detected — you match every listed Data Role skill!")
 
     st.divider()
     st.subheader("🧑‍💼 Recruiter Shortlisted Candidates")
