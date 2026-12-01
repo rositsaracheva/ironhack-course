@@ -40,4 +40,4 @@ Screenshots for this part go in [`images/`](./images), named `p6_stepX_descripti
 
 ### Screenshot — Live SwipeHire App
 
-![Part 6: Live SwipeHire App](./images/p6_step2_swipehire_public_live.jpg)
+![Part 6: Live SwipeHire App](./images/p6_step2_swipehire_public_live.png)

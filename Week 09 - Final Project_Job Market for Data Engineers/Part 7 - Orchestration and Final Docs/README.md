@@ -15,7 +15,7 @@
 
 | Step | What I did | Folder / file |
 | :--- | :--- | :--- |
-| 1 | Defined, deployed, and verified an end-to-end green run of my daily 5-task Serverless Databricks Lakeflow Job with a **Data Quality Gate** | [`Step 1 - Databricks Scheduled Job/job_definition.json`](./Step%201%20-%20Databricks%20Scheduled%20Job/job_definition.json), [`deploy_job.sh`](./Step%201%20-%20Databricks%20Scheduled%20Job/deploy_job.sh), [`images/p7_step1_databricks_job_dag.jpg`](./images/p7_step1_databricks_job_dag.jpg) |
+| 1 | Defined, deployed, and verified end-to-end green runs (manual + automated 07:00 AM schedule) of my daily 5-task Serverless Databricks Lakeflow Job with a **Data Quality Gate** | [`Step 1 - Databricks Scheduled Job/job_definition.json`](./Step%201%20-%20Databricks%20Scheduled%20Job/job_definition.json), [`deploy_job.sh`](./Step%201%20-%20Databricks%20Scheduled%20Job/deploy_job.sh), [`images/p7_step1_databricks_job_dag.png`](./images/p7_step1_databricks_job_dag.png) |
 
 ---
 
@@ -31,8 +31,8 @@
       T4 -->|ALL_SUCCESS| T5["05_match_engine"]
   ```
 - **Why the Data Quality Gate matters:** Task 4 (`04_data_quality_gate`) runs all 12 automated quality checks and raises an error if ANY check fails — preventing bad data from ever reaching Task 5 (`05_match_engine`) or the SwipeHire app!
-- **Check:** Triggered a full end-to-end test run (`Run ID: 1418852021701814`) — **all 5 tasks SUCCEEDED** on Serverless compute in 5m 15s! Part 7 is complete!
+- **Check:** Verified **3 consecutive end-to-end green runs** across all 5 tasks on Serverless compute (~5m 14s–5m 50s each) — including the **automated daily 07:00 AM scheduled run** (`By scheduler` — `Succeeded`)! Part 7 is complete!
 
-### Screenshot — Completed 5-Task Serverless DAG Run
+### Screenshot — Completed 5-Task Serverless Pipeline Runs (Manual + Scheduled)
 
-![Part 7 - Step 1: 5-Task Serverless Databricks Job DAG (All Succeeded)](./images/p7_step1_databricks_job_dag.jpg)
+![Part 7 - Step 1: 5-Task Serverless Databricks Job Runs (All Succeeded)](./images/p7_step1_databricks_job_dag.png)
