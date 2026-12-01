@@ -18,7 +18,7 @@
 | Step | What I did | Folder / file |
 | :--- | :--- | :--- |
 | 1 | Built, SQL-tested (5/5 queries passed), deployed, and published my 3-page Databricks AI/BI Dashboard | [`Step 1 - Databricks AIBI Dashboard/build_and_test_dashboard.py`](./Step%201%20-%20Databricks%20AIBI%20Dashboard/build_and_test_dashboard.py), [`job_market_dashboard.lvdash.json`](./Step%201%20-%20Databricks%20AIBI%20Dashboard/job_market_dashboard.lvdash.json), [`deploy_dashboard.sh`](./Step%201%20-%20Databricks%20AIBI%20Dashboard/deploy_dashboard.sh) |
-| Screenshots | Verified all 3 pages + live Global Filters | [`images/`](./images) (`p4_step1_dashboard_filtered_demo.jpg`, `p4_step1_page2_skills_radar.jpg`, `p4_step1_page3_pipeline_health.jpg`) |
+| Screenshots | Verified all 3 pages + live Global Filters | [`images/`](./images) (`p4_step1_page1_market_overview.png`, `p4_step1_page2_skills_radar.png`, `p4_step1_page3_pipeline_health.png`) |
 
 ---
 
@@ -35,11 +35,11 @@
 
 ### Screenshots
 
-#### Page 1 — Market Overview & Global Filters in Action
-![Part 4 - Page 1: Market Overview & Global Filters](./images/p4_step1_dashboard_filtered_demo.jpg)
+#### Page 1 — Market Overview & Salaries
+![Part 4 - Page 1: Market Overview & Salaries](./images/p4_step1_page1_market_overview.png)
 
 #### Page 2 — Skills Radar & Job Explorer
-![Part 4 - Page 2: Skills Radar & Co-occurrence](./images/p4_step1_page2_skills_radar.jpg)
+![Part 4 - Page 2: Skills Radar & Co-occurrence](./images/p4_step1_page2_skills_radar.png)
 
 #### Page 3 — Pipeline Health & Automated Data Quality Observability
-![Part 4 - Page 3: Pipeline Health & DQ Scorecard](./images/p4_step1_page3_pipeline_health.jpg)
+![Part 4 - Page 3: Pipeline Health & DQ Scorecard](./images/p4_step1_page3_pipeline_health.png)
