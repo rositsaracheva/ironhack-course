@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwipeHire — Job Market Analytics Pipeline for Data Engineers</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --blue: #0072b2;
+      --blue-soft: #e0f2fe;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --coral: #e11d48;
+      --coral-soft: #ffe4e6;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --navy: #0f172a;
+      --radius: 18px;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Progress bar at top */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: #e2e8f0;
+      z-index: 100;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--emerald), var(--coral));
+      transition: width 0.35s ease;
+    }
+
+    /* Slide deck container */
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 24px 36px 76px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(36px);
+      transition: opacity 0.32s ease, transform 0.32s ease;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .slide.prev {
+      transform: translateX(-36px);
+    }
+
+    /* Hero dark slide */
+    .slide-hero {
+      background: radial-gradient(circle at 15% 20%, #1e3a5f 0%, #0f172a 58%, #090e1a 100%);
+      color: #f8fafc;
+    }
+
+    .slide-hero .muted {
+      color: #cbd5e1;
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1460px;
+      margin: 0 auto;
+    }
+
+    /* Typography */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      margin-bottom: 12px;
+    }
+
+    .slide-hero .eyebrow {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(125, 211, 252, 0.25);
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 4.2vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 3.2vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      font-size: clamp(1.12rem, 1.55vw, 1.32rem);
+      color: var(--muted);
+      line-height: 1.48;
+      margin-bottom: 20px;
+      max-width: 1200px;
+    }
+
+    .slide-hero .subtitle {
+      color: #cbd5e1;
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .grid-split {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 26px;
+      align-items: center;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-dark {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      backdrop-filter: blur(8px);
+    }
+
+    .card h3 {
+      font-size: 1.28rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p,
+    .card li {
+      font-size: 1.08rem;
+      line-height: 1.52;
+      color: #334155;
+    }
+
+    .card ul {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* KPI metric tiles */
+    .kpi-num {
+      font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .kpi-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .slide-hero .kpi-label {
+      color: #94a3b8;
+    }
+
+    /* Badges & Pills */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .pill-blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .pill-emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .pill-coral {
+      background: var(--coral-soft);
+      color: var(--coral);
+    }
+
+    .pill-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .pill-purple {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .pill-slate {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    /* Screenshot frame */
+    .shot-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shot-frame img {
+      width: 100%;
+      max-height: 500px;
+      object-fit: contain;
+      border-radius: 10px;
+      cursor: zoom-in;
+      transition: transform 0.2s ease;
+    }
+
+    .shot-frame img:hover {
+      transform: scale(1.01);
+    }
+
+    .shot-caption {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Interactive Tabs (Dashboard gallery) */
+    .tab-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .tab-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+      box-shadow: 0 6px 16px rgba(0, 114, 178, 0.28);
+    }
+
+    /* Roadmap 7-part grid */
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .step-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--blue);
+      border-radius: 14px;
+      padding: 14px 12px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step-num {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue);
+    }
+
+    .step-title {
+      font-size: 0.93rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .step-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .step-card.c-emerald {
+      border-top-color: var(--emerald);
+    }
+
+    .step-card.c-emerald .step-num {
+      color: var(--emerald);
+    }
+
+    .step-card.c-amber {
+      border-top-color: var(--amber);
+    }
+
+    .step-card.c-amber .step-num {
+      color: var(--amber);
+    }
+
+    .step-card.c-purple {
+      border-top-color: var(--purple);
+    }
+
+    .step-card.c-purple .step-num {
+      color: var(--purple);
+    }
+
+    .step-card.c-coral {
+      border-top-color: var(--coral);
+    }
+
+    .step-card.c-coral .step-num {
+      color: var(--coral);
+    }
+
+    /* Stacked formula bar */
+    .weight-bar {
+      display: flex;
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      overflow: hidden;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+      margin: 14px 0 18px 0;
+    }
+
+    .weight-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      padding: 0 8px;
+    }
+
+    /* Flowchart SVG container */
+    .diagram-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      width: 100%;
+    }
+
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Links / CTA buttons */
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+    }
+
+    .cta-emerald {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    .cta-coral {
+      background: var(--coral);
+      color: #ffffff;
+    }
+
+    .cta-blue {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .cta-slate {
+      background: #1e293b;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Bottom Navigation HUD */
+    .nav-hud {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+      backdrop-filter: blur(10px);
+      z-index: 200;
+      font-size: 0.85rem;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .slide-counter {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      min-width: 56px;
+      text-align: center;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      width: 22px;
+      border-radius: 999px;
+      background: #38bdf8;
+    }
+
+    /* Compact 15-min Presentation Timer inside Bottom Bar */
+    .hud-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .hud-timer {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: #38bdf8;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .hud-timer.warn {
+      color: #fbbf24;
+    }
+
+    .hud-timer.over {
+      color: #fb7185;
+    }
+
+    /* Image Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
+      padding: 28px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 95vw;
+      max-height: 92vh;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      background: #ffffff;
+    }
+
+    @media (max-width: 1024px) {
+      .slide {
+        padding: 28px 28px 78px 28px;
+      }
+
+      .grid-2,
+      .grid-3,
+      .grid-4,
+      .grid-5,
+      .grid-split {
+        grid-template-columns: 1fr;
+      }
+
+      .roadmap {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <main class="deck" id="deck">
+
+    <!-- ==================== SLIDE 1: HERO ==================== -->
+    <section class="slide slide-hero active">
+      <div class="slide-inner" style="text-align:center;">
+        <div class="eyebrow" style="margin-bottom:24px;">Ironhack Data Engineering Final Project · Rositsa Racheva K.
+        </div>
+        <h1 style="font-size:clamp(2.6rem, 5vw, 4.2rem); margin-bottom:0;">Job Market Analytics Pipeline<br />for Data
+          Engineers — <span style="color:#38bdf8;">SwipeHire</span></h1>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: PROBLEM & OVERVIEW ==================== -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">01 · Project Overview</div>
+        <h2>What Problem Does SwipeHire Solve?</h2>
+        <p class="subtitle" style="font-size:1.3rem; margin-bottom:32px;">
+          One Lakehouse pipeline turning messy job boards into clear insights and smart matches.
+        </p>
+
+        <div class="grid-3" style="gap:26px;">
+          <div class="card" style="padding:28px 26px;">
+            <h3 style="font-size:1.35rem; margin-bottom:16px;">🔍 The Problem</h3>
+            <ul style="gap:14px;">
+              <li style="font-size:1.15rem; line-height:1.45;">Fragmented boards &amp; schemas</li>
+              <li style="font-size:1.15rem; line-height:1.45;">Mixed currencies &amp; pay units</li>
+              <li style="font-size:1.15rem; line-height:1.45;">No clear skill-gap feedback</li>
+            </ul>
+          </div>
+
+          <div class="card" style="border-top: 5px solid var(--blue); padding:28px 26px;">
+            <h3 style="font-size:1.35rem; margin-bottom:16px;">📊 BI Dashboard</h3>
+            <ul style="gap:14px;">
+              <li style="font-size:1.15rem; line-height:1.45;">Top Data Engineering skills</li>
+              <li style="font-size:1.15rem; line-height:1.45;">EUR salaries &amp; work modes</li>
+              <li style="font-size:1.15rem; line-height:1.45;">Live 12/12 pipeline health</li>
+            </ul>
+          </div>
+
+          <div class="card" style="border-top: 5px solid var(--coral); padding:28px 26px;">
+            <h3 style="font-size:1.35rem; margin-bottom:16px;">🔥 SwipeHire App</h3>
+            <ul style="gap:14px;">
+              <li style="font-size:1.15rem; line-height:1.45;">Swipe matching jobs &amp; candidates</li>
+              <li style="font-size:1.15rem; line-height:1.45;">Live custom-skill scoring</li>
+              <li style="font-size:1.15rem; line-height:1.45;">Mutual matches &amp; Skill Gap Coach</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: END-TO-END ARCHITECTURE ==================== -->
+    <section class="slide"
+      data-note="Walk left-to-right across the architecture diagram: 4 APIs -> Docker NiFi -> Unity Catalog Volume -> Medallion Bronze/Silver/Gold -> DQ Gate -> Match Engine -> Dashboard & Dual-Mode SwipeHire App (~1.5 min).">
+      <div class="slide-inner">
+        <div class="eyebrow">02 · System Architecture</div>
+        <h2>End-to-End Medallion Lakehouse Architecture</h2>
+        <p class="subtitle">
+          Decoupled ingestion (Apache NiFi in Docker) feeds a governed <strong>Databricks Unity Catalog
+            Lakehouse</strong>
+          orchestrated daily on Serverless compute.
+        </p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 1160 360" xmlns="http://www.w3.org/2000/svg"
+            font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7"
+                orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+              </marker>
+              <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7"
+                orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+              </marker>
+            </defs>
+
+            <!-- STAGE 1: Local Ingestion -->
+            <rect x="12" y="18" width="290" height="255" rx="14" fill="#f1f5f9" stroke="#cbd5e1"
+              stroke-dasharray="6 4" />
+            <text x="26" y="40" font-size="11.5" font-weight="800" fill="#475569">1. LOCAL INGESTION (DOCKER ON
+              MAC)</text>
+
+            <!-- STAGE 2: Medallion Lakehouse Pipeline -->
+            <rect x="326" y="18" width="538" height="255" rx="14" fill="#eff6ff" stroke="#93c5fd"
+              stroke-dasharray="6 4" />
+            <text x="342" y="40" font-size="11.5" font-weight="800" fill="#0072b2">2. MEDALLION LAKEHOUSE PIPELINE
+              (DATABRICKS UNITY CATALOG)</text>
+
+            <!-- STAGE 3: Data Products & Applications -->
+            <rect x="888" y="18" width="260" height="255" rx="14" fill="#f0fdf4" stroke="#6ee7b7"
+              stroke-dasharray="6 4" />
+            <text x="904" y="40" font-size="11.5" font-weight="800" fill="#047857">3. DATA PRODUCTS &amp; APPS</text>
+
+            <!-- Box 1: 4 APIs -->
+            <rect x="28" y="64" width="115" height="175" rx="12" fill="#ffffff" stroke="#0072b2" stroke-width="2" />
+            <text x="85" y="90" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">4 Public
+              APIs</text>
+            <text x="85" y="116" text-anchor="middle" font-size="11.5" fill="#334155">• Jobicy</text>
+            <text x="85" y="138" text-anchor="middle" font-size="11.5" fill="#334155">• RemoteOK</text>
+            <text x="85" y="160" text-anchor="middle" font-size="11.5" fill="#334155">• Arbeitnow</text>
+            <text x="85" y="182" text-anchor="middle" font-size="11.5" fill="#334155">• Himalayas</text>
+            <rect x="38" y="200" width="95" height="24" rx="6" fill="#e0f2fe" />
+            <text x="85" y="216" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0072b2">Live Raw Feeds</text>
+
+            <!-- Arrow 1->2 -->
+            <line x1="143" y1="150" x2="171" y2="150" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)" />
+
+            <!-- Box 2: NiFi -->
+            <rect x="174" y="74" width="114" height="155" rx="12" fill="#ffffff" stroke="#059669" stroke-width="2" />
+            <text x="231" y="102" text-anchor="middle" font-size="13" font-weight="800" fill="#065f46">Apache
+              NiFi</text>
+            <text x="231" y="122" text-anchor="middle" font-size="11" fill="#475569">Docker</text>
+            <text x="231" y="148" text-anchor="middle" font-size="11" fill="#334155">4 Flows</text>
+            <text x="231" y="168" text-anchor="middle" font-size="11" fill="#334155">Hourly Timer</text>
+            <text x="231" y="188" text-anchor="middle" font-size="11" fill="#334155">Timestamp JSON</text>
+            <text x="231" y="212" text-anchor="middle" font-size="10.5" font-weight="700" fill="#059669">CLI Upload
+              ↗</text>
+
+            <!-- Arrow 2->3 (Stage 1 -> Stage 2) -->
+            <line x1="288" y1="150" x2="340" y2="150" stroke="#64748b" stroke-width="2.4" marker-end="url(#arrow)" />
+
+            <!-- Box 3: UC Volume + Bronze -->
+            <rect x="344" y="68" width="132" height="168" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2" />
+            <text x="410" y="96" text-anchor="middle" font-size="13" font-weight="800" fill="#92400e">Bronze
+              Layer</text>
+            <text x="410" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">Raw Landing</text>
+            <text x="410" y="144" text-anchor="middle" font-size="11" fill="#334155">Unity Catalog</text>
+            <text x="410" y="160" text-anchor="middle" font-size="10.5" fill="#475569">Raw JSON Volume</text>
+            <text x="410" y="186" text-anchor="middle" font-size="11" fill="#334155">4 Delta Tables</text>
+            <text x="410" y="206" text-anchor="middle" font-size="10.5" fill="#475569">Untouched + Lineage</text>
+
+            <!-- Arrow 3->4 -->
+            <line x1="476" y1="150" x2="504" y2="150" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)" />
+
+            <!-- Box 4: Silver -->
+            <rect x="508" y="68" width="136" height="168" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2" />
+            <text x="576" y="96" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">Silver
+              Layer</text>
+            <text x="576" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">Clean &amp; Enrich</text>
+            <text x="576" y="140" text-anchor="middle" font-size="11" fill="#334155">• Strip HTML</text>
+            <text x="576" y="158" text-anchor="middle" font-size="11" fill="#334155">• Annual EUR Pay</text>
+            <text x="576" y="176" text-anchor="middle" font-size="11" fill="#334155">• Extract Skills</text>
+            <text x="576" y="194" text-anchor="middle" font-size="11" fill="#334155">• Deduplicate</text>
+            <text x="576" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="#0072b2">Unique Clean Jobs</text>
+
+            <!-- Arrow 4->5 -->
+            <line x1="644" y1="150" x2="672" y2="150" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)" />
+
+            <!-- Box 5: Gold + DQ + Match -->
+            <rect x="676" y="56" width="170" height="196" rx="12" fill="#fefce8" stroke="#ca8a04" stroke-width="2" />
+            <text x="761" y="80" text-anchor="middle" font-size="13" font-weight="800" fill="#854d0e">Gold Layer</text>
+            <text x="761" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#a16207">Business Ready</text>
+            <rect x="690" y="108" width="142" height="36" rx="8" fill="#ffffff" stroke="#eab308" />
+            <text x="761" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Kimball Star
+              Schema</text>
+            <text x="761" y="138" text-anchor="middle" font-size="10" fill="#475569">Fact + 4 Dims + Bridge</text>
+
+            <rect x="690" y="152" width="142" height="34" rx="8" fill="#d1fae5" stroke="#059669" />
+            <text x="761" y="168" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">🛡️ DQ Gate:
+              12/12</text>
+            <text x="761" y="181" text-anchor="middle" font-size="9.5" fill="#047857">Blocks bad data!</text>
+
+            <rect x="690" y="194" width="142" height="44" rx="8" fill="#ede9fe" stroke="#7c3aed" />
+            <text x="761" y="212" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">100-Pt Match
+              Engine</text>
+            <text x="761" y="228" text-anchor="middle" font-size="10" fill="#6d28d9">Explainable Scores</text>
+
+            <!-- Arrows Stage 2 -> Stage 3 -->
+            <path d="M 846 118 L 898 104" stroke="#059669" stroke-width="2.4" fill="none"
+              marker-end="url(#arrow-green)" />
+            <path d="M 846 186 L 898 198" stroke="#059669" stroke-width="2.4" fill="none"
+              marker-end="url(#arrow-green)" />
+
+            <!-- Box 6a: BI Dashboard -->
+            <rect x="904" y="60" width="228" height="84" rx="12" fill="#ffffff" stroke="#0072b2" stroke-width="2" />
+            <text x="1018" y="86" text-anchor="middle" font-size="13" font-weight="800" fill="#0072b2">📊 BI
+              Dashboard</text>
+            <text x="1018" y="106" text-anchor="middle" font-size="11" fill="#334155">3 Pages · 4 Global Filters</text>
+            <text x="1018" y="124" text-anchor="middle" font-size="10.5" fill="#475569">Serverless SQL Warehouse</text>
+
+            <!-- Box 6b: SwipeHire App -->
+            <rect x="904" y="160" width="228" height="92" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="2" />
+            <text x="1018" y="185" text-anchor="middle" font-size="13" font-weight="800" fill="#e11d48">🔥 SwipeHire
+              App</text>
+            <text x="1018" y="205" text-anchor="middle" font-size="11" fill="#334155">Databricks Apps (Live
+              Write-Back)</text>
+            <text x="1018" y="223" text-anchor="middle" font-size="11" fill="#059669" font-weight="700">+ Public
+              Zero-Login Phone Mirror</text>
+            <text x="1018" y="241" text-anchor="middle" font-size="10"
+              fill="#64748b">swipehire-rosi.streamlit.app</text>
+
+            <!-- Bottom Orchestration Bar (directly under Stage 2 Medallion Pipeline!) -->
+            <rect x="326" y="290" width="538" height="54" rx="12" fill="#0f172a" />
+            <text x="595" y="313" text-anchor="middle" font-size="11.8" font-weight="800" fill="#38bdf8">⚙️ DAILY
+              SERVERLESS LAKEFLOW JOB (07:00 Europe/Madrid)</text>
+            <text x="595" y="332" text-anchor="middle" font-size="10.5" fill="#cbd5e1">Bronze → Silver → Gold → Quality
+              Gate → Match Engine</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: PART 1 - NIFI INGESTION & CLI SETUP ==================== -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">03 · Part 1 — Setup &amp; Ingestion</div>
+        <h2>Automated API Ingestion with Apache NiFi &amp; Databricks CLI</h2>
+        <p class="subtitle">
+          4 keyless public job APIs ingested on a schedule in Docker, then uploaded securely to Databricks Unity Catalog.
+        </p>
+
+        <div class="grid-split">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="card">
+              <h3>🔁 Reusable 4-Step Flow</h3>
+              <p style="margin-bottom:10px; font-weight:700; color:var(--blue);">
+                Hourly Timer → Fetch API → Timestamp JSON → Save to Disk
+              </p>
+              <ul>
+                <li>Built once for <strong>Jobicy</strong>, then cloned cleanly for <strong>RemoteOK</strong>,
+                  <strong>Arbeitnow</strong> &amp; <strong>Himalayas</strong> (dropped Remotive).</li>
+                <li><strong>Why NiFi?</strong> Databricks Free Edition blocks external API calls — and NiFi adds visual retries &amp; monitoring.</li>
+                <li><strong>Secure Upload:</strong> Uploaded to Databricks Unity Catalog via the <strong>Databricks CLI</strong> with OAuth login.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h3>🌍 4 Live Data Sources (Work-Mode &amp; Geo Mix)</h3>
+              <div class="pill-row" style="margin-top:6px;">
+                <span class="pill pill-blue">Arbeitnow — EU On-Site &amp; Hybrid</span>
+                <span class="pill pill-emerald">RemoteOK — Global Remote</span>
+                <span class="pill pill-purple">Jobicy — Data Roles + Salary</span>
+                <span class="pill pill-amber">Himalayas — Remote Tech</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="shot-frame">
+            <img src="Part 1 - Setup and Ingestion/images/p1_step8_nifi_all_4_sources.png"
+              alt="All 4 NiFi Ingestion Process Groups" />
+            <div class="shot-caption">Apache NiFi Canvas: 4 modular Process Groups fetching live job feeds (click to zoom)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: PART 2 - BRONZE & SILVER ==================== -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">04 · Part 2 — Bronze &amp; Silver</div>
+        <h2>Cleaning, Enriching &amp; Deduplicating with PySpark</h2>
+        <p class="subtitle">
+          Turning 4 messy raw API formats into one clean, comparable dataset on every run.
+        </p>
+
+        <div class="grid-split">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="card" style="border-left: 5px solid var(--amber);">
+              <h3>🥉 Bronze Layer — Untouched Safety Net</h3>
+              <p>Stores every raw job posting untouched as JSON in Delta tables, plus <strong>lineage</strong> metadata (source, file &amp; timestamp).</p>
+            </div>
+
+            <div class="card" style="border-left: 5px solid var(--blue);">
+              <h3>🥈 Silver Layer — Clean &amp; Comparable</h3>
+              <ul>
+                <li><strong>Clean Text:</strong> Strips messy HTML tags from job descriptions.</li>
+                <li><strong>Annual EUR Salaries:</strong> Converts hourly, monthly &amp; foreign currencies onto one fair scale.</li>
+                <li><strong>Work Mode &amp; Roles:</strong> Labels <strong>remote, hybrid &amp; on-site</strong> and flags <strong>Data Roles</strong>.</li>
+                <li><strong>Skill Extraction:</strong> Pulls out key technical skills using regex.</li>
+                <li><strong>Smart Deduplication:</strong> Removes repeat postings across boards — always keeping the <em>richest</em> copy.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="shot-frame">
+            <img src="Part 2 - Bronze and Silver/images/p2_step2_silver_top_skills.png"
+              alt="Silver Layer Top Extracted Skills" />
+            <div class="shot-caption">Silver verification in Databricks: Top extracted technical skills across Data Roles</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: PART 3 - GOLD STAR SCHEMA & DQ GATE ==================== -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">05 · Part 3 — Gold Star Schema &amp; Data Quality</div>
+        <h2>Kimball Star Schema + Automated Data Quality Gate</h2>
+        <p class="subtitle">
+          Analytics-ready dimensional model in Databricks SQL, protected by 12 automated quality checks.
+        </p>
+
+        <div class="grid-2">
+          <div class="diagram-box" style="padding:18px;">
+            <h3 style="margin-bottom:8px; font-size:1.15rem;">⭐ Kimball Star Schema (Gold Layer)</h3>
+            <svg viewBox="0 0 540 310" xmlns="http://www.w3.org/2000/svg"
+              font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+              <line x1="270" y1="68" x2="270" y2="112" stroke="#94a3b8" stroke-width="2" />
+              <line x1="136" y1="152" x2="180" y2="152" stroke="#94a3b8" stroke-width="2" />
+              <line x1="360" y1="152" x2="404" y2="152" stroke="#94a3b8" stroke-width="2" />
+              <line x1="270" y1="192" x2="270" y2="218" stroke="#94a3b8" stroke-width="2" />
+              <line x1="270" y1="252" x2="270" y2="268" stroke="#94a3b8" stroke-width="2" />
+
+              <!-- Company -->
+              <rect x="195" y="16" width="150" height="52" rx="10" fill="#e0f2fe" stroke="#0072b2" stroke-width="1.8" />
+              <text x="270" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="#0072b2">Company</text>
+              <text x="270" y="55" text-anchor="middle" font-size="10.5" fill="#334155">Dimension</text>
+
+              <!-- Location -->
+              <rect x="10" y="124" width="126" height="56" rx="10" fill="#e0f2fe" stroke="#0072b2" stroke-width="1.8" />
+              <text x="73" y="147" text-anchor="middle" font-size="13" font-weight="800" fill="#0072b2">Location</text>
+              <text x="73" y="165" text-anchor="middle" font-size="10.5" fill="#334155">Dimension</text>
+
+              <!-- FACT CENTER -->
+              <rect x="180" y="112" width="180" height="80" rx="12" fill="#fef3c7" stroke="#d97706"
+                stroke-width="2.5" />
+              <text x="270" y="138" text-anchor="middle" font-size="13.5" font-weight="800" fill="#92400e">⭐ Job Postings</text>
+              <text x="270" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">Fact Table (1 row = 1 job)</text>
+              <text x="270" y="175" text-anchor="middle" font-size="10.5" fill="#475569">EUR salary · Skill count · Links</text>
+
+              <!-- Date -->
+              <rect x="404" y="124" width="126" height="56" rx="10" fill="#e0f2fe" stroke="#0072b2" stroke-width="1.8" />
+              <text x="467" y="147" text-anchor="middle" font-size="13" font-weight="800" fill="#0072b2">Date</text>
+              <text x="467" y="165" text-anchor="middle" font-size="10.5" fill="#334155">Dimension</text>
+
+              <!-- Bridge -->
+              <rect x="176" y="218" width="188" height="34" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8" />
+              <text x="270" y="240" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5b21b6">Job ↔ Skill Bridge (M:N)</text>
+
+              <!-- Skill -->
+              <rect x="195" y="266" width="150" height="36" rx="10" fill="#e0f2fe" stroke="#0072b2" stroke-width="1.8" />
+              <text x="270" y="289" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0072b2">Skill Dimension</text>
+            </svg>
+            <p style="font-size:0.9rem; color:#475569; margin-top:8px;">
+              + Pre-aggregated tables for instant skill demand &amp; skill-pair analytics.
+            </p>
+          </div>
+
+          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <h3>🛡️ Automated Data Quality Gate (12/12 PASS)</h3>
+              <p style="margin-bottom:10px;">Every run validates <strong>5 quality pillars</strong> before updating SwipeHire:</p>
+              <ul>
+                <li><strong>Completeness:</strong> All 4 sources populated and no rows lost.</li>
+                <li><strong>Uniqueness:</strong> Zero duplicate jobs or dimension keys.</li>
+                <li><strong>Validity:</strong> No missing titles, valid work modes &amp; realistic EUR salaries.</li>
+                <li><strong>Referential Integrity:</strong> Every link between tables matches cleanly.</li>
+                <li><strong>Attribution:</strong> Every job includes a working source Apply link.</li>
+              </ul>
+            </div>
+            <div
+              style="background:#d1fae5; border-left:4px solid #059669; padding:12px 14px; border-radius:10px; margin-top:14px; font-size:0.96rem; color:#065f46;">
+              <strong>Fail-Safe Gate:</strong> Logs all 12 results and <strong>automatically stops the pipeline</strong> if any check fails — broken data never reaches SwipeHire!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: PART 4 - BI DASHBOARD ==================== -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">06 · Part 4 — Databricks BI Dashboard</div>
+        <h2>Published 3-Page Interactive Analytics Dashboard</h2>
+        <p class="subtitle">
+          Powered by the Serverless SQL Warehouse with <strong>4 global filters</strong> — click below to preview each page.
+        </p>
+
+        <div class="tab-bar" id="dashTabs">
+          <button class="tab-btn active" data-img="Part 4 - Dashboard/images/p4_step1_page1_market_overview.png"
+            data-cap="Page 1 — Market Overview &amp; Salaries: KPI counters, Work Mode mix, Salary distribution in EUR, and Top Hiring Companies">
+            1. Market Overview &amp; Salaries
+          </button>
+          <button class="tab-btn" data-img="Part 4 - Dashboard/images/p4_step1_page2_skills_radar.png"
+            data-cap="Page 2 — Skills Radar &amp; Job Explorer: Top Data Role skills, Top Co-occurring Skill Pairs, and filterable live job explorer">
+            2. Skills Radar &amp; Job Explorer
+          </button>
+          <button class="tab-btn" data-img="Part 4 - Dashboard/images/p4_step1_page3_pipeline_health.png"
+            data-cap="Page 3 — Pipeline Health &amp; Data Quality: Live 12/12 PASS scorecard and Bronze → Silver → Gold row-count funnel">
+            3. Pipeline Health &amp; DQ (12/12)
+          </button>
+          <a class="cta-btn cta-blue" style="margin-left:auto; padding:8px 14px; font-size:0.84rem;" target="_blank"
+            rel="noopener"
+            href="https://dbc-9044289c-3f13.cloud.databricks.com/dashboardsv3/01f1ecd13a9c10f599071f1099278752/published?o=7474645737278966">
+            Open Live Dashboard ↗
+          </a>
+        </div>
+
+        <div class="shot-frame">
+          <img id="dashImg" src="Part 4 - Dashboard/images/p4_step1_page1_market_overview.png"
+            alt="Databricks BI Dashboard Preview" style="max-height:430px;" />
+          <div class="shot-caption" id="dashCap">Page 1 — Market Overview &amp; Salaries: KPI counters, Work Mode mix,
+            Salary distribution in EUR, and Top Hiring Companies</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: PART 5 - MATCH ENGINE ==================== -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">07 · Part 5 — SwipeHire Brain</div>
+        <h2>100-Point Explainable Match Engine</h2>
+        <p class="subtitle">
+          No black box — every match comes with a transparent score breakdown, matching skills, and what to learn next.
+        </p>
+
+        <div class="weight-bar">
+          <div class="weight-seg" style="width:60%; background:#0072b2;">60% Skill Overlap</div>
+          <div class="weight-seg" style="width:20%; background:#059669;">20% Work Mode</div>
+          <div class="weight-seg" style="width:10%; background:#d97706;">10% Seniority</div>
+          <div class="weight-seg" style="width:10%; background:#7c3aed;">10% Salary</div>
+        </div>
+
+        <div class="grid-split">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="card">
+              <h3>👥 Privacy-First Candidate Profiles</h3>
+              <ul>
+                <li><strong>My Real Profile:</strong> Junior Data Engineer profile.</li>
+                <li><strong>30 Synthetic Personas:</strong> Reproducible test profiles with zero real personal data.</li>
+                <li><strong>Dynamic Re-Scoring:</strong> Re-calculates every candidate against the latest open jobs on each run.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h3>🎯 Match Tiers (Best → Weakest)</h3>
+              <div class="pill-row" style="margin-top:6px;">
+                <span class="pill pill-emerald">Strong Match (75–100%)</span>
+                <span class="pill pill-blue">Good Match (55–74%)</span>
+                <span class="pill pill-amber">Potential Match (35–54%)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="shot-frame">
+            <img src="Part 5 - Match Engine/images/p5_step1_match_tiers.png" alt="Match Engine Tier Distribution" />
+            <div class="shot-caption">Match Engine verification output in Databricks across all 3 Match Tiers</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9: PART 6 - SWIPEHIRE APP ==================== -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">08 · Part 6 — Final Data Product</div>
+        <h2>SwipeHire: Mobile-Ready Matching App</h2>
+        <p class="subtitle">
+          Hosted on <strong>Databricks Apps</strong> — plus a public link anyone can open on their phone with <strong>zero login</strong>.
+        </p>
+
+        <div class="grid-split">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="card">
+              <h3>📱 4 Simple Tabs</h3>
+              <ul>
+                <li><strong>👩‍💻 Swipe Jobs:</strong> Swipe matching roles or test your own skills live.</li>
+                <li><strong>🧑‍💼 Recruiter:</strong> Pick any open role and shortlist top candidates.</li>
+                <li><strong>💞 Matches &amp; Coach:</strong> Mutual matches, saved jobs &amp; personal <strong>Skill Gap Coach</strong>.</li>
+                <li><strong>📊 Market Analytics:</strong> Mobile-ready KPIs, top skills, skill pairs &amp; quality scorecard.</li>
+              </ul>
+            </div>
+
+            <div class="cta-row" style="margin-top:4px;">
+              <a class="cta-btn cta-emerald" target="_blank" rel="noopener" href="https://swipehire-rosi.streamlit.app">📱 SwipeHire (Public) ↗</a>
+              <a class="cta-btn cta-coral" target="_blank" rel="noopener"
+                href="https://swipehire-job-market-7474645737278966.aws.databricksapps.com">🔥 SwipeHire (Databricks) ↗</a>
+            </div>
+          </div>
+
+          <div class="shot-frame">
+            <img src="Part 6 - SwipeHire App/images/p6_step2_swipehire_public_live.png" alt="Live SwipeHire App"
+              style="max-height:480px;" />
+            <div class="shot-caption">Live SwipeHire App: Strong Match card with recruiter interest badge &amp; skill chips</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10: PART 7 - ORCHESTRATION ==================== -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">09 · Part 7 — Automation &amp; Orchestration</div>
+        <h2>Daily 5-Step Serverless Databricks Job</h2>
+        <p class="subtitle">
+          Fully automated every morning at <strong>07:00 Europe/Madrid</strong> — with retries and a fail-safe Data Quality Gate.
+        </p>
+
+        <div class="diagram-box" style="padding:12px 16px; margin-bottom:16px;">
+          <svg viewBox="0 0 1120 76" xmlns="http://www.w3.org/2000/svg"
+            font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+            <defs>
+              <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+              </marker>
+            </defs>
+            <rect x="8" y="12" width="190" height="52" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+            <text x="103" y="34" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065f46">1. Bronze Ingest</text>
+            <text x="103" y="51" text-anchor="middle" font-size="10.5" fill="#047857">Raw JSON → Bronze</text>
+            <line x1="198" y1="38" x2="232" y2="38" stroke="#059669" stroke-width="2.2" marker-end="url(#arr2)" />
+
+            <rect x="236" y="12" width="190" height="52" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+            <text x="331" y="34" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065f46">2. Silver Clean</text>
+            <text x="331" y="51" text-anchor="middle" font-size="10.5" fill="#047857">Clean · Skills · Dedup</text>
+            <line x1="426" y1="38" x2="460" y2="38" stroke="#059669" stroke-width="2.2" marker-end="url(#arr2)" />
+
+            <rect x="464" y="12" width="190" height="52" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+            <text x="559" y="34" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065f46">3. Gold Model</text>
+            <text x="559" y="51" text-anchor="middle" font-size="10.5" fill="#047857">Star Schema + Aggs</text>
+            <line x1="654" y1="38" x2="688" y2="38" stroke="#059669" stroke-width="2.2" marker-end="url(#arr2)" />
+
+            <rect x="692" y="12" width="196" height="52" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.2" />
+            <text x="790" y="34" text-anchor="middle" font-size="12.5" font-weight="800" fill="#92400e">4. Quality Gate</text>
+            <text x="790" y="51" text-anchor="middle" font-size="10.5" fill="#b45309">12 Checks · Fail-Safe</text>
+            <line x1="888" y1="38" x2="922" y2="38" stroke="#059669" stroke-width="2.2" marker-end="url(#arr2)" />
+
+            <rect x="926" y="12" width="186" height="52" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+            <text x="1019" y="34" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065f46">5. Match Engine</text>
+            <text x="1019" y="51" text-anchor="middle" font-size="10.5" fill="#047857">Fresh Match Scores</text>
+          </svg>
+        </div>
+
+        <div class="grid-split">
+          <div class="card">
+            <h3>✅ Hands-Off Daily Reliability</h3>
+            <ul>
+              <li><strong>Why Databricks Jobs over Airflow?</strong> Native Serverless orchestration, retries &amp; monitoring — no separate server to maintain.</li>
+              <li><strong>Automated Schedule Verified:</strong> The daily 07:00 AM scheduled run already executed automatically and passed all 5 steps.</li>
+              <li><strong>Quality-Gated:</strong> Step 4 automatically blocks Step 5 if any check fails.</li>
+            </ul>
+          </div>
+
+          <div class="shot-frame">
+            <img src="Part 7 - Orchestration and Final Docs/images/p7_step1_databricks_job_dag.png"
+              alt="Databricks 5-Task Job Runs" style="max-height:330px;" />
+            <div class="shot-caption">Databricks Lakeflow Jobs history: green runs including the automated 07:00 AM schedule</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11: LIMITATIONS & FUTURE IMPROVEMENTS ==================== -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">10 · Engineering Reflection</div>
+        <h2>Current Limitations &amp; Future Improvements</h2>
+        <p class="subtitle">
+          Honest trade-offs from building end-to-end in one week — and how I would evolve this pipeline next.
+        </p>
+
+        <div class="grid-2">
+          <div class="card" style="border-top: 4px solid var(--amber);">
+            <h3>⚠️ Current Limitations</h3>
+            <ul>
+              <li><strong>Manual Local Upload:</strong> NiFi downloads hourly on my Mac, while uploading to Databricks is still triggered manually.</li>
+              <li><strong>Free Edition Limits:</strong> Blocks direct external APIs and sleeps Databricks Apps after 24h idle.</li>
+              <li><strong>Latest Batch Only:</strong> Captures each API's newest feed rather than full paginated history.</li>
+              <li><strong>Noisy API Labels:</strong> External boards can mislabel roles (e.g., tagging an <em>Intern</em> role as <em>Senior</em>).</li>
+              <li><strong>Synthetic Candidates:</strong> Recruiter profiles are synthetic to avoid using real personal data.</li>
+            </ul>
+          </div>
+
+          <div class="card" style="border-top: 4px solid var(--emerald);">
+            <h3>🚀 Future Improvements</h3>
+            <ul>
+              <li><strong>Auto-Upload + Safe Disk Cleanup:</strong> Schedule uploads automatically and delete local JSONs once verified in Databricks.</li>
+              <li><strong>Incremental Scale (Auto Loader):</strong> Load only brand-new files as job volumes grow.</li>
+              <li><strong>Full Pagination &amp; History:</strong> Crawl all API pages and track salary &amp; skill trends month-over-month.</li>
+              <li><strong>Smarter Seniority &amp; Matching:</strong> Trust job titles before API tags and add semantic skill matching.</li>
+              <li><strong>Proactive Alerts:</strong> Send Slack or email alerts whenever a Data Quality check fails.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12: LIVE DEMO & Q&A ==================== -->
+    <section class="slide slide-hero">
+      <div class="slide-inner" style="text-align:center;">
+        <div class="eyebrow">11 · Live Demo &amp; Q&amp;A</div>
+        <h1>Let's See It Live! 🚀</h1>
+        <p class="subtitle" style="margin: 0 auto 28px auto;">
+          Let's walk through <strong>NiFi</strong>, <strong>Databricks</strong>, and test <strong>SwipeHire</strong> live — feel free to open the public link on your phone too!
+        </p>
+
+        <div class="cta-row" style="justify-content:center; margin-bottom: 32px;">
+          <a class="cta-btn cta-emerald" target="_blank" rel="noopener" href="https://swipehire-rosi.streamlit.app">
+            📱 SwipeHire (Public) ↗
+          </a>
+          <a class="cta-btn cta-coral" target="_blank" rel="noopener"
+            href="https://swipehire-job-market-7474645737278966.aws.databricksapps.com">
+            🔥 SwipeHire (Databricks) ↗
+          </a>
+          <a class="cta-btn cta-blue" target="_blank" rel="noopener"
+            href="https://dbc-9044289c-3f13.cloud.databricks.com/dashboardsv3/01f1ecd13a9c10f599071f1099278752/published?o=7474645737278966">
+            📊 BI Dashboard ↗
+          </a>
+          <a class="cta-btn cta-slate" target="_blank" rel="noopener"
+            href="https://dbc-9044289c-3f13.cloud.databricks.com/jobs/542001045332641?o=7474645737278966">
+            ⚙️ Scheduled Job ↗
+          </a>
+        </div>
+
+        <div class="card-dark" style="max-width:740px; margin:0 auto; text-align:left;">
+          <div style="font-weight:800; color:#7dd3fc; margin-bottom:8px;">⚡ Live Demo Sequence</div>
+          <ol style="padding-left:20px; color:#e2e8f0; line-height:1.7; font-size:1rem;">
+            <li><strong>Apache NiFi:</strong> Quick look at the 4 live ingestion flows.</li>
+            <li><strong>Databricks Lakehouse:</strong> Live BI Dashboard &amp; green Scheduled Job runs.</li>
+            <li><strong>SwipeHire App:</strong> Trigger a Mutual Match, test <em>Enter My Own Skills</em> live, and show the <em>Skill Gap Coach</em>!</li>
+          </ol>
+        </div>
+
+        <p style="margin-top:26px; color:#94a3b8; font-size:0.92rem;">
+          Built by <strong>Rositsa Racheva K.</strong> · Ironhack Data Engineering Bootcamp · Questions welcome!
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Full-size Image Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="Zoomed preview" />
+  </div>
+
+  <!-- Bottom Floating Navigation Bar -->
+  <nav class="nav-hud" aria-label="Slide controls">
+    <button class="nav-btn" id="prevBtn" title="Previous Slide (Left Arrow)">← Prev</button>
+    <div class="dots" id="dots"></div>
+    <span class="slide-counter" id="counter">01 / 13</span>
+    <button class="nav-btn" id="nextBtn" title="Next Slide (Right Arrow / Space)">Next →</button>
+    <span class="hud-divider"></span>
+    <span class="hud-timer" id="hudTimer" title="Presentation timer">00:00</span>
+    <button class="nav-btn" id="timerToggle" title="Start / Pause Timer">▶</button>
+    <button class="nav-btn" id="timerReset" title="Reset Timer">↺</button>
+    <span class="hud-divider"></span>
+    <button class="nav-btn" id="fsBtn" title="Fullscreen (F)">⛶</button>
+  </nav>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const progressFill = document.getElementById('progressFill');
+    const counter = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsEl = document.getElementById('dots');
+    const fsBtn = document.getElementById('fsBtn');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+
+    let current = 0;
+    let presenterWin = null;
+
+    function openPresenterWindow() {
+      if (presenterWin && !presenterWin.closed) {
+        presenterWin.focus();
+        syncPresenter(current);
+        return;
+      }
+      try {
+        presenterWin = window.open(
+          'presenter_notes.html',
+          'SwipeHirePresenter',
+          'width=920,height=780,left=40,top=40'
+        );
+      } catch (e) { }
+    }
+
+    function syncPresenter(idx) {
+      try {
+        if (presenterWin && !presenterWin.closed) {
+          presenterWin.postMessage({ type: 'SWIPEHIRE_GOTO', index: idx }, '*');
+        }
+      } catch (e) { }
+      try {
+        localStorage.setItem('swipehire_slide_sync', JSON.stringify({ index: idx, ts: Date.now() }));
+      } catch (e) { }
+    }
+
+    // Build clickable pagination dots
+    slides.forEach((_, idx) => {
+      const d = document.createElement('span');
+      d.className = 'dot';
+      d.title = `Go to slide ${idx + 1}`;
+      d.addEventListener('click', () => goTo(idx));
+      dotsEl.appendChild(d);
+    });
+    const dots = Array.from(dotsEl.querySelectorAll('.dot'));
+
+    function goTo(index, fromSync = false) {
+      if (index < 0 || index >= slides.length) return;
+      slides.forEach((s, i) => {
+        s.classList.remove('active', 'prev');
+        if (i < index) s.classList.add('prev');
+        if (i === index) s.classList.add('active');
+      });
+      dots.forEach((d, i) => d.classList.toggle('active', i === index));
+      current = index;
+      const num = String(current + 1).padStart(2, '0');
+      const total = String(slides.length).padStart(2, '0');
+      counter.textContent = `${num} / ${total}`;
+      progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+      slides[current].scrollTop = 0;
+      try { history.replaceState(null, '', `#slide-${current + 1}`); } catch (e) { }
+      if (!fromSync) syncPresenter(current);
+    }
+
+    prevBtn.addEventListener('click', () => goTo(current - 1));
+    nextBtn.addEventListener('click', () => goTo(current + 1));
+
+    fsBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => { });
+      } else {
+        document.exitFullscreen().catch(() => { });
+      }
+    });
+
+    // Keyboard navigation: Left/Right arrows, Space, Home/End, F (fullscreen), secret P (private presenter script window), Esc
+    document.addEventListener('keydown', (e) => {
+      if (lightbox.classList.contains('open')) {
+        if (e.key === 'Escape') lightbox.classList.remove('open');
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        goTo(current + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        goTo(current - 1);
+      } else if (e.key === 'Home') {
+        goTo(0);
+      } else if (e.key === 'End') {
+        goTo(slides.length - 1);
+      } else if (e.key.toLowerCase() === 'f') {
+        fsBtn.click();
+      } else if (e.key.toLowerCase() === 'p') {
+        openPresenterWindow();
+      }
+    });
+
+    // Listen for slide updates from private presenter_notes.html window
+    window.addEventListener('message', (e) => {
+      if (!e.data) return;
+      if (e.data.type === 'SWIPEHIRE_PRESENTER_READY') {
+        syncPresenter(current);
+      } else if (e.data.type === 'SWIPEHIRE_GOTO' && typeof e.data.index === 'number') {
+        goTo(e.data.index, true);
+      }
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'swipehire_slide_sync' && e.newValue) {
+        try {
+          const msg = JSON.parse(e.newValue);
+          if (typeof msg.index === 'number' && msg.index !== current) {
+            goTo(msg.index, true);
+          }
+        } catch (err) { }
+      }
+    });
+
+    // Interactive Dashboard Page Switcher on Slide 8
+    const dashTabs = document.querySelectorAll('#dashTabs .tab-btn');
+    const dashImg = document.getElementById('dashImg');
+    const dashCap = document.getElementById('dashCap');
+    dashTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        dashTabs.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        dashImg.src = btn.dataset.img;
+        dashCap.textContent = btn.dataset.cap;
+      });
+    });
+
+    // Click any screenshot to zoom fullscreen
+    document.querySelectorAll('.shot-frame img').forEach((img) => {
+      img.addEventListener('click', () => {
+        lightboxImg.src = img.src;
+        lightbox.classList.add('open');
+      });
+    });
+    lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+
+    // 15-Minute Presentation Timer inside Bottom Bar
+    const hudTimer = document.getElementById('hudTimer');
+    const timerToggle = document.getElementById('timerToggle');
+    const timerReset = document.getElementById('timerReset');
+    let elapsedSec = 0;
+    let timerId = null;
+
+    function updateTimerUI() {
+      const m = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+      const s = String(elapsedSec % 60).padStart(2, '0');
+      hudTimer.textContent = `${m}:${s}`;
+      hudTimer.classList.remove('warn', 'over');
+      if (elapsedSec >= 900) hudTimer.classList.add('over');
+      else if (elapsedSec >= 720) hudTimer.classList.add('warn');
+    }
+
+    timerToggle.addEventListener('click', () => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        timerToggle.textContent = '▶';
+      } else {
+        timerId = setInterval(() => {
+          elapsedSec++;
+          updateTimerUI();
+        }, 1000);
+        timerToggle.textContent = '⏸';
+      }
+    });
+
+    timerReset.addEventListener('click', () => {
+      clearInterval(timerId);
+      timerId = null;
+      elapsedSec = 0;
+      timerToggle.textContent = '▶';
+      updateTimerUI();
+    });
+
+    // Initialize slide from URL hash (so Browser Back returns to the exact same slide!)
+    const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+    const startIdx = hashMatch ? Math.min(slides.length - 1, Math.max(0, parseInt(hashMatch[1], 10) - 1)) : 0;
+    goTo(startIdx);
+    window.addEventListener('load', () => {
+      openPresenterWindow();
+    });
+  </script>
+</body>
+
+</html>

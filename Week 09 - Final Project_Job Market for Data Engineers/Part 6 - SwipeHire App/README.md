@@ -2,7 +2,7 @@
 
 [![Try SwipeHire on Phone (Public, No Login)](https://img.shields.io/badge/📱_Try_SwipeHire_Public_App-No_Login_Needed-10B981?style=for-the-badge)](https://swipehire-rosi.streamlit.app)
 [![Launch SwipeHire (Databricks)](https://img.shields.io/badge/🔥_Launch_SwipeHire-Databricks_Apps-E11D48?style=for-the-badge)](https://swipehire-job-market-7474645737278966.aws.databricksapps.com)
-[![Open Live AI/BI Dashboard](https://img.shields.io/badge/📊_Open_Live_Dashboard-Databricks_AI%2FBI-0072B2?style=for-the-badge)](https://dbc-9044289c-3f13.cloud.databricks.com/dashboardsv3/01f1ecd13a9c10f599071f1099278752/published?o=7474645737278966)
+[![Open Live BI Dashboard](https://img.shields.io/badge/📊_Open_Live_Dashboard-Databricks_BI-0072B2?style=for-the-badge)](https://dbc-9044289c-3f13.cloud.databricks.com/dashboardsv3/01f1ecd13a9c10f599071f1099278752/published?o=7474645737278966)
 
 **Goal of this part:** turn my Gold Star Schema and 100-point Match Engine (`workspace.jm_gold`) into a **mobile-responsive, Tinder-style two-sided job matching app ("SwipeHire")** deployed live on **Databricks Apps** AND mirrored publicly (zero login!) on **Streamlit Community Cloud** so anyone can tap the link on their phone via WhatsApp, LinkedIn, or my CV!
 
@@ -28,7 +28,7 @@ Screenshots for this part go in [`images/`](./images), named `p6_stepX_descripti
   1. **👩‍💻 Swipe Jobs:** Tinder-style card deck for my real profile (`CAND-ROSI`), any of the 30 synthetic profiles, OR live custom skills entered directly on the phone!
   2. **🧑‍💼 Recruiter:** Select any live open role and swipe through the highest-matching candidates.
   3. **💞 Matches & Coach:** Celebrates Mutual Matches (both sides swiped Right) with confetti, shows saved shortlists, and charts the top missing skills to learn next.
-  4. **📊 Market Analytics:** Mobile-ready KPIs, Work Mode breakdown, Top 12 Data Role Skills, Top 10 Skill Pairs, and my 12/12 automated Data Quality scorecard (plus a 1-click button to the full 3-page Databricks AI/BI Dashboard!).
+  4. **📊 Market Analytics:** Mobile-ready KPIs, Work Mode breakdown, Top 12 Data Role Skills, Top 10 Skill Pairs, and my 12/12 automated Data Quality scorecard (plus a 1-click button to the full 3-page Databricks BI Dashboard!).
 - **Security & Governance:** Uses `valueFrom: sql-warehouse` in `app.yaml`, automatic Databricks SDK `Config()` Service Principal auth, parameterized SQL write-back into `workspace.jm_gold.app_swipes`, and least-privilege Unity Catalog grants (`USE CATALOG`, `USE SCHEMA`, `SELECT` on `jm_gold`, `MODIFY` only on `app_swipes`).
 
 ### Step 2 — Mobile Optimization & Public Phone Link (Zero-Login Mirror)

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 ==============================================================================
-Part 4 - Step 1: Build & SQL-Test the Databricks AI/BI Dashboard (Lakeview)
+Part 4 - Step 1: Build & SQL-Test the Databricks BI Dashboard (Lakeview)
 ==============================================================================
-I use this Python script to generate my 3-page Databricks AI/BI Dashboard
+I use this Python script to generate my 3-page Databricks BI Dashboard
 specification (`job_market_dashboard.lvdash.json`) and automatically validate
 every dataset SQL query against my Databricks SQL Warehouse BEFORE deploying.
 

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presenter Notes (Private)</title>
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --surface: #141416;
+      --ink: #d4d4d8;
+      --ink-strong: #ffffff;
+      --muted: #8e8e93;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Minimal neutral top bar */
+    .topbar {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .slide-num { color: var(--ink-strong); font-weight: 700; letter-spacing: 0.03em; }
+
+    /* Main reading column */
+    .main {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 26px 96px 26px;
+      flex: 1;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--ink-strong);
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .cue-line {
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .script-body {
+      font-size: 1.16rem;
+      line-height: 1.78;
+      color: var(--ink);
+      margin-bottom: 28px;
+    }
+    .script-body p { margin-bottom: 18px; }
+    .script-body p:last-child { margin-bottom: 0; }
+    .script-body strong {
+      color: var(--ink-strong);
+      font-weight: 700;
+    }
+    .script-body ul {
+      padding-left: 22px;
+      margin: 12px 0 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .script-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.94em;
+      color: var(--ink-strong);
+      background: rgba(255, 255, 255, 0.07);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .next-line {
+      font-size: 0.9rem;
+      color: var(--muted);
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .next-line strong { color: var(--ink); }
+
+    /* Quiet collapsible Q&A */
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+    summary {
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    summary:hover { color: var(--ink-strong); }
+    .qa-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+    .qa-list strong { color: var(--ink-strong); }
+
+    /* Minimal bottom controls */
+    .footer-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 12px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-group { display: flex; gap: 10px; }
+    button {
+      background: var(--surface);
+      color: var(--ink-strong);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button:hover { background: #222226; }
+    button:disabled { opacity: 0.3; cursor: not-allowed; }
+    .hint { font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="slide-num" id="slidePill">Slide 01 / 12</span>
+      <span id="timeBudget">~0:30</span>
+    </div>
+    <span id="syncStatus">Synced · Private notes</span>
+  </header>
+
+  <main class="main">
+    <h1 id="slideTitle"></h1>
+    <div class="cue-line" id="actionCue"></div>
+    <div class="script-body" id="scriptCard"></div>
+    <div class="next-line" id="nextBox"></div>
+
+    <details>
+      <summary>Quick Q&amp;A Reference</summary>
+      <div class="qa-list">
+        <div><strong>Why Databricks Jobs instead of Airflow?</strong> All 5 steps live inside Databricks, so Lakeflow Jobs gives native Serverless DAGs, scheduling, retries, and my Quality Gate without maintaining a separate Airflow server.</div>
+        <div><strong>Why NiFi instead of calling APIs from Databricks?</strong> Databricks Free Edition blocks direct outbound calls to external APIs, and decoupling ingestion with NiFi adds retries and provenance.</div>
+        <div><strong>Why Gold if Silver is already clean?</strong> Silver is clean for engineers; Gold models data in a Kimball Star Schema (with <code>bridge_job_skill</code> to avoid double-counting salaries) so dashboards and SwipeHire load fast.</div>
+        <div><strong>What happens if a Data Quality check fails?</strong> All 12 checks log to <code>dq_pipeline_health</code>, then Task 4 raises a <code>RuntimeError</code> and blocks Task 5 so bad data never overwrites SwipeHire.</div>
+        <div><strong>How do you avoid duplicates?</strong> Bronze keeps all 503 raw rows; Silver deduplicates on normalized <code>(company, title)</code> keeping the richest copy (<code>503 → 499</code>), and Gold DQ checks verify 0 duplicate keys.</div>
+        <div><strong>Why the <code>jm_</code> schema prefix?</strong> <code>jm_</code> stands for <em>Job Market</em> — it separates this project's schemas inside the shared <code>workspace</code> catalog.</div>
+        <div><strong>Why does Part 1 start at Step 3?</strong> All 9 steps are documented in Part 1's README; I only created subfolders for steps that produced code or config files.</div>
+      </div>
+    </details>
+  </main>
+
+  <footer class="footer-nav">
+    <div class="nav-group">
+      <button id="prevBtn">← Prev</button>
+      <button id="nextBtn">Next →</button>
+    </div>
+    <span class="hint">Click any dotted word for its simple definition</span>
+  </footer>
+
+  <script>
+    const SCRIPT_SLIDES = [
+      {
+        title: "Slide 1 — Title",
+        budget: "~0:30",
+        cue: "Click ▶ on the timer, smile, and pause one beat after your opening question.",
+        html: `
+          <p>Hi everyone! Quick question before I start: how many of us are about to spend the next few weeks scrolling endlessly through job boards?</p>
+          <p>That's why, over the past <strong>one week</strong>, I built <strong>SwipeHire</strong> — a live <strong>Job Market Analytics Pipeline</strong> and Tinder-style matching app for Data Engineers. Instead of a static classroom exercise, I wanted to build a real <strong>end-to-end</strong> system we can actually use.</p>
+        `
+      },
+      {
+        title: "Slide 2 — Problem & Project Overview",
+        budget: "~0:45",
+        cue: "Speak casually — everyone in class has felt this.",
+        html: `
+          <p>Because let's be honest — job hunting today is exhausting. One site shows hourly pay in dollars, another shows yearly pay in euros, skills are hidden inside walls of text, and job boards never tell you <strong>why</strong> you're a match — or what skill you should learn next.</p>
+          <p>So I built one automated pipeline that powers <strong>two live products</strong>. First, a <strong>3-page Databricks BI Dashboard</strong> to track what the market actually wants. And second, <strong>SwipeHire</strong> — where candidates swipe through matching jobs, recruiters discover the best talent, and a personal <strong>Skill Gap Coach</strong> shows you what to study next.</p>
+        `
+      },
+      {
+        title: "Slide 3 — End-to-End Architecture",
+        budget: "~1:05",
+        cue: "Point left, then center, then right as you follow a live job posting through the pipeline.",
+        html: `
+          <p>So how does a messy job posting on the internet turn into a smart match on your phone? It moves through <strong>three clear stages</strong>.</p>
+          <p>On the left, we have <strong>local ingestion</strong>. I run <strong>Apache NiFi</strong> in Docker on my Mac to pull fresh job postings from <strong>four public APIs</strong> and upload those raw JSON files into Databricks.</p>
+          <p>In the middle, inside <strong>Databricks Unity Catalog</strong>, is my <strong>Medallion Lakehouse pipeline</strong>. <strong>Bronze</strong> stores the raw feed untouched. <strong>Silver</strong> cleans everything and removes duplicates across sources. And <strong>Gold</strong> shapes the data into a <strong>Star Schema</strong>, validates quality, and scores every match. Right underneath, a <strong>daily Serverless Job</strong> runs all five steps automatically every morning at 7 AM, so the data stays fresh.</p>
+          <p>Finally, on the right, Gold powers <strong>two live apps</strong>: my <strong>3-page BI Dashboard</strong> and <strong>SwipeHire</strong>, which works both on Databricks and straight on your phone.</p>
+        `
+      },
+      {
+        title: "Slide 4 — Part 1: Apache NiFi & Databricks CLI",
+        budget: "~1:00",
+        cue: "Point to the NiFi screenshot on the right — smile on the Remotive line.",
+        html: `
+          <p>Let's zoom into that first stage. Inside Docker, I built a reusable <strong>four-step flow</strong> in <strong>Apache NiFi</strong>. Every hour, a timer triggers the API call, stamps the file with the current date and time, and saves it locally as JSON.</p>
+          <p>I built this flow once for <strong>Jobicy</strong>, and then cloned it for <strong>RemoteOK</strong>, <strong>Arbeitnow</strong>, and <strong>Himalayas</strong>. Together, they give us a live mix of <strong>European on-site and hybrid jobs</strong> alongside <strong>global remote roles</strong>. I actually tested a fifth API called Remotive at first — and dropped it right away because it ignored my filters and barely returned anything.</p>
+          <p>I chose NiFi because Databricks Free Edition blocks direct calls to external APIs, and separating ingestion makes retries and monitoring much cleaner. From there, the <strong>Databricks CLI</strong> with secure <strong>OAuth</strong> login uploads the latest JSON snapshots straight into my Bronze volume.</p>
+        `
+      },
+      {
+        title: "Slide 5 — Part 2: Bronze & Silver",
+        budget: "~1:00",
+        cue: "Focus on how the cleaning process works dynamically on every run.",
+        html: `
+          <p>Once the files land in Databricks, <strong>Bronze</strong> saves every raw posting untouched, along with <strong>lineage</strong> metadata like the exact file name and timestamp — our safety net whenever an API changes its format.</p>
+          <p>Then comes the fun part: cleaning up real-world chaos in <strong>Silver</strong> using <strong>PySpark</strong>. Every time the pipeline runs, Silver strips messy <strong>HTML</strong> out of job descriptions and converts every salary — hourly, monthly, and across different currencies — onto one fair scale: <strong>annual EUR</strong>.</p>
+          <p>Silver also derives each job's <strong>work mode</strong>, flags the <strong>Data Roles</strong>, and extracts key <strong>tech skills</strong> using <strong>regex</strong>. Finally, because the same job can appear in multiple snapshots or across different boards, Silver deduplicates automatically — and instead of tossing a coin, it always keeps the <strong>richest</strong> version with salary and more details.</p>
+        `
+      },
+      {
+        title: "Slide 6 — Part 3: Gold Star Schema & Data Quality Gate",
+        budget: "~1:05",
+        cue: "Enjoy the 'bouncer at the club' metaphor — it lands really well!",
+        html: `
+          <p>In the <strong>Gold</strong> layer, I model the clean data into a <strong>Kimball Star Schema</strong> using SQL, so our dashboard and app stay fast. In the center sits one main fact table of unique job postings, surrounded by four simple dimensions — <strong>Company</strong>, <strong>Location</strong>, <strong>Date</strong>, and <strong>Skill</strong>. Because one job usually asks for several skills, I added a small <strong>bridge table</strong> connecting jobs and skills so our salary numbers never get double-counted.</p>
+          <p>Think of my <strong>Data Quality Gate</strong> like the bouncer at the door of a club. On every run, before any data is allowed into SwipeHire, it has to pass <strong>12 automated checks</strong> — no empty feeds, <strong>no duplicates</strong>, no missing titles, realistic salaries, matching table links, and working apply links. If even one check fails, the bouncer locks the door, logs the exact error, and <strong>stops the pipeline</strong> before broken data ever reaches our users.</p>
+        `
+      },
+      {
+        title: "Slide 7 — Part 4: 3-Page Databricks BI Dashboard",
+        budget: "~0:55",
+        cue: "Click Page 2 and Page 3 buttons where noted.",
+        html: `
+          <p>On top of Gold, I published a <strong>3-page Databricks BI Dashboard</strong> on the <strong>Serverless SQL Warehouse</strong>, with four global filters at the top so anyone can slice the live market.</p>
+          <p>On <strong>Page 1, Market Overview</strong>, you see the main KPIs, the split between remote, hybrid, and on-site roles, <strong>EUR salaries</strong>, and the top hiring companies.</p>
+          <p><em>[Click button 2 — Skills Radar]</em> Page 2 is my favorite — <strong>Skills Radar</strong> basically tells us what our next study weekend should look like! Right now, <strong>Python and SQL</strong> lead the market alongside <strong>GenAI and dbt</strong>, and you can also see which skill pairs employers ask for together most often.</p>
+          <p><em>[Click button 3 — Pipeline Health]</em> And on <strong>Page 3, Pipeline Health</strong>, we see our live <strong>12 out of 12 PASS</strong> quality scorecard plus the row counts flowing from Bronze to Silver to Gold on the latest run.</p>
+        `
+      },
+      {
+        title: "Slide 8 — Part 5: 100-Point Match Engine",
+        budget: "~0:45",
+        cue: "Speak calmly — point to the 60 / 20 / 10 / 10 bar.",
+        html: `
+          <p>We've all wondered how mysterious recruiting algorithms decide our fate. In SwipeHire, there is <strong>no black box</strong> — every single point out of 100 is transparent. <strong>60%</strong> comes from skill overlap, <strong>20%</strong> from work mode, <strong>10%</strong> from seniority, and <strong>10%</strong> from salary fit.</p>
+          <p>To protect privacy and avoid touching real personal data, I created my own Junior Data Engineer profile alongside <strong>30 synthetic personas</strong>. Every time the pipeline refreshes, the engine re-scores every candidate against the latest open jobs and ranks them into <strong>Strong</strong>, <strong>Good</strong>, and <strong>Potential</strong> match tiers.</p>
+        `
+      },
+      {
+        title: "Slide 9 — Part 6: SwipeHire App",
+        budget: "~0:30",
+        cue: "Keep it short and upbeat — build excitement for the live demo!",
+        html: `
+          <p>Then I turned Gold into <strong>SwipeHire</strong>, a mobile-friendly Streamlit app with four tabs: <strong>Swipe Jobs</strong> for candidates, <strong>Recruiter</strong> for hiring teams, <strong>Matches and Coach</strong> for mutual matches and skill gaps, and <strong>Market Analytics</strong> for our key charts.</p>
+          <p>And the best part? You don't even need a Databricks account to try it. In just two minutes, I'm going to drop a public link in the Zoom chat so you can test it live on your own phone!</p>
+        `
+      },
+      {
+        title: "Slide 10 — Part 7: Daily Serverless Job DAG",
+        budget: "~0:45",
+        cue: "Smile on the coffee line — point to the green scheduled run!",
+        html: `
+          <p>Now, nobody wants to wake up at <strong>7 AM</strong> every morning just to click 'Run' on five notebooks. So I put the entire Lakehouse pipeline on autopilot using one daily <strong>Serverless Databricks Lakeflow Job</strong>.</p>
+          <p>Because all five steps live inside Databricks, Lakeflow Jobs handles the task order, retries, and my <strong>Data Quality Gate</strong> natively — so there's no separate Airflow server to maintain. And as you can see in the screenshot, the scheduled <strong>7 AM run</strong> already executed on its own and turned completely green while I was still having coffee.</p>
+        `
+      },
+      {
+        title: "Slide 11 — Limitations & Future Improvements",
+        budget: "~1:00",
+        cue: "Calm, confident tone — honest engineering reflection always impresses.",
+        html: `
+          <p>Of course, building all of this in <strong>one week</strong> comes with a few limitations that I would love to improve next.</p>
+          <p>First, right now NiFi downloads fresh files every hour on my Mac, while I still run the upload script manually. Next, I would automate that upload and safely <strong>delete each local JSON file</strong> once it arrives in Databricks, so it never fills up my hard drive.</p>
+          <p>Second, as job volumes grow, I would switch Bronze to <strong>Databricks Auto Loader</strong> for incremental loads, loop through full API <strong>pagination</strong>, and keep historical snapshots so we can watch how salaries and top skills evolve over time.</p>
+          <p>And third, external job APIs can have messy labels — for example, one job board labeled a <strong>Data Engineering Intern</strong> role as <strong>Senior</strong>. So next, I would trust the actual job title first instead of the API's level tag, and also add Slack or email alerts whenever a quality check fails.</p>
+        `
+      },
+      {
+        title: "Slide 12 — Live Demo & Q&A",
+        budget: "~3:00",
+        cue: "Drop https://swipehire-rosi.streamlit.app in Zoom Chat now — then follow the clicks calmly!",
+        html: `
+          <p>Now for the best part — let's see it live! I'm dropping the public <strong>SwipeHire</strong> link into the Zoom chat right now. Feel free to open it on your phone and test your own skills along with me.</p>
+          <p><em>[Show NiFi tab briefly, then Databricks Dashboard &amp; Job Runs]</em> First, a quick peek under the hood: here is my <strong>Apache NiFi</strong> canvas with all four Process Groups, and here in <strong>Databricks</strong> is my live BI Dashboard and our green scheduled runs.</p>
+          <p><em>[Click the green button on Slide 12 to open SwipeHire]</em> And here is <strong>SwipeHire</strong> opening right in the browser with <strong>zero login</strong>. Every visitor gets their own private session, so we can all swipe at the same time.</p>
+          <p>It opens on my own profile. On this top <strong>Strong Match</strong> card, you see why it matches, my matching and missing skills, and inside <em>Score Breakdown</em>, the exact points plus the direct Apply link.</p>
+          <p>Notice that little green badge saying <em>Recruiter liked your profile</em>. Let's see what happens when I click <strong>Like and Save</strong>... <em>[click Like / Save]</em> ...boom — a <strong>Mutual Match</strong> with balloons!</p>
+          <p>Now imagine one of you wants to test your own profile. I open <strong>Filters</strong>, turn <strong>Enter My Own Skills</strong> on, and add <strong>AWS</strong> — <em>[add AWS]</em> — and immediately the app re-scores every live job on the spot.</p>
+          <p><em>[Click Matches &amp; Coach tab]</em> Over in <strong>Matches and Coach</strong>, you see our Mutual Matches, Saved Jobs, and my <strong>Skill Gap Coach</strong> showing what to learn next — and notice that since I just added <strong>AWS</strong>, it already vanished from my skill gaps live!</p>
+          <p><em>[Click Recruiter, then Market Analytics]</em> Finally, the <strong>Recruiter</strong> tab flips the app so hiring teams can swipe top candidates, and <strong>Market Analytics</strong> brings live KPIs, top skills, and the <strong>12 out of 12 PASS</strong> scorecard straight to your phone.</p>
+          <p>Thank you so much for listening — I'd love to hear your questions!</p>
+        `
+      }
+    ];
+
+    const slidePill = document.getElementById('slidePill');
+    const timeBudget = document.getElementById('timeBudget');
+    const slideTitle = document.getElementById('slideTitle');
+    const actionCue = document.getElementById('actionCue');
+    const scriptCard = document.getElementById('scriptCard');
+    const nextBox = document.getElementById('nextBox');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const syncStatus = document.getElementById('syncStatus');
+
+    let current = 0;
+
+    function renderSlide(idx) {
+      if (idx < 0 || idx >= SCRIPT_SLIDES.length) return;
+      current = idx;
+      const s = SCRIPT_SLIDES[current];
+      const num = String(current + 1).padStart(2, '0');
+      const total = String(SCRIPT_SLIDES.length).padStart(2, '0');
+
+      slidePill.textContent = `Slide ${num} / ${total}`;
+      timeBudget.textContent = s.budget;
+      slideTitle.textContent = s.title;
+      actionCue.textContent = s.cue;
+      scriptCard.innerHTML = s.html;
+
+      if (current + 1 < SCRIPT_SLIDES.length) {
+        nextBox.innerHTML = `<strong>Next:</strong> ${SCRIPT_SLIDES[current + 1].title}`;
+      } else {
+        nextBox.innerHTML = `<strong>Final slide</strong> — switch to live demo &amp; Q&amp;A.`;
+      }
+
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === SCRIPT_SLIDES.length - 1;
+      if (window.annotateGlossary) {
+        window.annotateGlossary(scriptCard);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function notifyDeck(idx) {
+      try {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage({ type: 'SWIPEHIRE_GOTO', index: idx }, '*');
+        }
+      } catch (e) {}
+      try {
+        localStorage.setItem('swipehire_slide_sync', JSON.stringify({ index: idx, ts: Date.now() }));
+      } catch (e) {}
+    }
+
+    function go(idx, fromSync = false) {
+      if (idx < 0 || idx >= SCRIPT_SLIDES.length) return;
+      renderSlide(idx);
+      if (!fromSync) notifyDeck(idx);
+    }
+
+    prevBtn.addEventListener('click', () => go(current - 1));
+    nextBtn.addEventListener('click', () => go(current + 1));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        go(current + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        go(current - 1);
+      } else if (e.key === 'Home') {
+        go(0);
+      } else if (e.key === 'End') {
+        go(SCRIPT_SLIDES.length - 1);
+      }
+    });
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'SWIPEHIRE_GOTO' && typeof e.data.index === 'number') {
+        syncStatus.textContent = 'Synced live · Private notes';
+        go(e.data.index, true);
+      }
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'swipehire_slide_sync' && e.newValue) {
+        try {
+          const msg = JSON.parse(e.newValue);
+          if (typeof msg.index === 'number' && msg.index !== current) {
+            go(msg.index, true);
+          }
+        } catch (err) {}
+      }
+    });
+
+    window.addEventListener('load', () => {
+      renderSlide(current);
+      if (window.annotateGlossary) {
+        window.annotateGlossary(document.querySelector('details'));
+      }
+      try {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage({ type: 'SWIPEHIRE_PRESENTER_READY' }, '*');
+        }
+      } catch (e) {}
+    });
+    renderSlide(0);
+  </script>
+  <script src="glossary.js"></script>
+</body>
+</html>

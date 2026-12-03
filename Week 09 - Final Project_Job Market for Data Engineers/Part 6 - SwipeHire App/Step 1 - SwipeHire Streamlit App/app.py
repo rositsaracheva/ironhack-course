@@ -339,7 +339,7 @@ st.caption(
 )
 
 if IS_LIVE_DBX:
-    st.link_button("📊 Open Live Databricks AI/BI Dashboard ↗", DASHBOARD_URL, type="primary")
+    st.link_button("📊 Open Live Databricks BI Dashboard ↗", DASHBOARD_URL, type="primary")
 
 
 # ------------------------------------------------------------------------------
@@ -781,7 +781,7 @@ elif app_mode == "💞 Matches & Coach":
 else:
     st.subheader("📊 Global Job Market Analytics & Pipeline Health")
     if IS_LIVE_DBX:
-        st.link_button("Open Full 3-Page Databricks AI/BI Dashboard ↗", DASHBOARD_URL)
+        st.link_button("Open Full 3-Page Databricks BI Dashboard ↗", DASHBOARD_URL)
     else:
         st.caption("Mobile-friendly analytics synced straight from my Databricks Gold Star Schema (`workspace.jm_gold`) — no workspace login required!")
 

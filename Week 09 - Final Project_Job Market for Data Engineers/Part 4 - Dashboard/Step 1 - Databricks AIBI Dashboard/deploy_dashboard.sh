@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Part 4 - Step 1: Deploy & Publish my Databricks AI/BI Dashboard (Lakeview)
+# Part 4 - Step 1: Deploy & Publish my Databricks BI Dashboard (Lakeview)
 # ==============================================================================
 # I run this script AFTER build_and_test_dashboard.py validates every SQL query.
 # It deploys job_market_dashboard.lvdash.json into my Databricks Workspace folder
@@ -36,7 +36,7 @@ if [ -f "$ID_FILE" ]; then
     --serialized-dashboard "$(cat "$DASHBOARD_JSON")" > /dev/null
 else
   # First-time deployment: create a brand-new Lakeview dashboard and capture its ID
-  echo "🚀 Creating new Databricks AI/BI Dashboard..."
+  echo "🚀 Creating new Databricks BI Dashboard..."
   CREATE_JSON=$("$DATABRICKS_BIN" lakeview create \
     --profile "$PROFILE" \
     --display-name "$DISPLAY_NAME" \

@@ -14,6 +14,6 @@ env:
   - name: DATABRICKS_WAREHOUSE_ID
     valueFrom: sql-warehouse
 
-  # Link to my published Part 4 AI/BI Dashboard for the 1-click button in SwipeHire
+  # Link to my published Part 4 BI Dashboard for the 1-click button in SwipeHire
   - name: DASHBOARD_URL
     value: "https://dbc-9044289c-3f13.cloud.databricks.com/dashboardsv3/01f1ecd13a9c10f599071f1099278752/published?o=7474645737278966"

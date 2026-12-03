@@ -5,7 +5,7 @@
 -- MAGIC **Project:** Job Market Analytics Pipeline for Data Engineers (*SwipeHire*)
 -- MAGIC
 -- MAGIC **What I am building in this notebook:**
--- MAGIC I model my cleaned Silver tables (`workspace.jm_silver.jobs_clean` and `workspace.jm_silver.job_skills`) into a **Kimball Star Schema** inside `workspace.jm_gold`, ready for both my **Databricks AI/BI Dashboard (Part 4)** and my **SwipeHire Matching Engine & App (Parts 5–6)**:
+-- MAGIC I model my cleaned Silver tables (`workspace.jm_silver.jobs_clean` and `workspace.jm_silver.job_skills`) into a **Kimball Star Schema** inside `workspace.jm_gold`, ready for both my **Databricks BI Dashboard (Part 4)** and my **SwipeHire Matching Engine & App (Parts 5–6)**:
 -- MAGIC
 -- MAGIC | Gold Table | Role in Star Schema | Grain (1 row per...) |
 -- MAGIC | :--- | :--- | :--- |
