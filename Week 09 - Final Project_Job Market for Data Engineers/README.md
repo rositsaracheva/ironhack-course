@@ -9,7 +9,7 @@
 This is my final project for the IronHack Data Engineering course. I am building an end-to-end data pipeline that collects **job postings worldwide (remote, hybrid, and on-site)**, cleans and models them, and then uses them in two ways:
 
 1. **An analytics dashboard** that shows which skills, salaries, work modes, and companies are in demand for Data Engineers and related data roles.
-2. **A "Tinder-style" matching app (SwipeHire)** where job seekers swipe through jobs (with a filter for remote, hybrid, or on-site) ranked by how well they match their skills, and recruiters swipe through candidates in the same way. It is a win-win for both sides.
+2. **A "Tinder-style" matching app (SwipeHire)** where job seekers swipe through jobs ranked by how well they match their skills, and recruiters swipe through candidates in the same way. It is a win-win for both sides.
 
 > This main README is the **index** of the project. The detailed step-by-step journal (written in first person, with how I did each step and why) lives in the **README of each Part**.
 
@@ -49,7 +49,7 @@ Inside each Part, files live in a folder named after the step (e.g. `Step 3 - Da
 
 ## 3. Data sources (free APIs)
 
-I include **remote, hybrid and on-site** jobs, and the dashboard and the app have a **work mode filter** (`remote` / `hybrid` / `on-site`). Most APIs only tell me if a job is remote, so I derive a `work_mode` column in the Silver layer from the source fields and keywords in the job text (e.g. "hybrid", "remote").
+Most APIs only flag whether a job is remote, so in the Silver layer I derive a standardised `work_mode` column from the source fields and keywords in the job text.
 
 | Source | What it gives me | Status |
 | :--- | :--- | :--- |
@@ -92,6 +92,6 @@ flowchart LR
 
 ## 6. Planning decisions (Part 0)
 
-- **What I decided:** the topic (Job Market Analytics for Data Engineers), covering **remote, hybrid, and on-site jobs worldwide** with a work-mode filter, and adding a two-sided matching app on top of the analytics. I chose the "Professional" pipeline (NiFi → Bronze/Silver/Gold → star schema → data quality checks → scheduled jobs).
+- **What I decided:** the topic (Job Market Analytics for Data Engineers), covering **global tech and data job postings**, and adding a two-sided matching app on top of the analytics. I chose the "Professional" pipeline (NiFi → Bronze/Silver/Gold → star schema → data quality checks → scheduled jobs).
 - **Time available:** 3 days. Day 1 is Parts 1–3, Day 2 is Parts 4–5, Day 3 is Parts 6–7.
 - **Databricks Free Edition limits I had to plan around:** serverless compute only; outbound internet from Databricks is restricted to trusted domains (so NiFi does the API calls on my Mac); apps stop after 24 hours and need a manual restart; 1 small SQL warehouse; daily compute quota.
