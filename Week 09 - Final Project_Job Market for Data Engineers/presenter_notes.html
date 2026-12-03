@@ -1,86 +1,304 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Presenter Notes (Private)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- Open-source MIT Bionic-style fixation reading library (text-vide) -->
+  <script src="https://cdn.jsdelivr.net/npm/text-vide/dist/index.iife.js"></script>
   <style>
     :root {
-      --bg: #0b0b0c;
-      --surface: #141416;
-      --ink: #d4d4d8;
-      --ink-strong: #ffffff;
-      --muted: #8e8e93;
-      --border: rgba(255, 255, 255, 0.1);
+      /* Warm Minimalism — Sunlit Ochre Paper & Archival Stationery */
+      --desk: #e8dec5;
+      --paper: #faf3e1;
+      --paper-inset: rgba(232, 218, 185, 0.42);
+      --ink: #221b12;
+      --ink-body: #362c1e;
+      --ink-soft: #5c4e39;
+      --muted: #766549;
+      --hairline: rgba(122, 92, 44, 0.18);
+      --hairline-strong: rgba(122, 92, 44, 0.34);
+
+      /* Warm Ochre & Honey Accents */
+      --ochre: #9f6720;
+      --ochre-hover: #825216;
+      --ochre-soft: rgba(181, 126, 46, 0.14);
+      --ochre-highlight: rgba(212, 160, 62, 0.22);
+      --sage: #2e6f56;
+
+      --display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      --script-size: 1.18rem;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(ellipse 75% 60% at 84% 12%, rgba(214, 173, 98, 0.28), transparent 62%),
+        radial-gradient(ellipse 65% 55% at 14% 86%, rgba(196, 152, 84, 0.22), transparent 60%),
+        var(--desk);
+      color: var(--ink-body);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       line-height: 1.72;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      position: relative;
     }
 
-    /* Minimal neutral top bar */
+    /* Tactile archival paper grain across the warm desk */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: var(--paper-grain);
+      background-repeat: repeat;
+      background-size: 220px 220px;
+    }
+
+    /* Minimal Warm Ochre Sticky Top Bar */
     .topbar {
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 26px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.84rem;
-      color: var(--muted);
       position: sticky;
       top: 0;
       z-index: 50;
+      background: rgba(246, 238, 217, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+      padding: 11px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+      color: var(--muted);
     }
-    .topbar-left { display: flex; align-items: center; gap: 14px; }
-    .slide-num { color: var(--ink-strong); font-weight: 700; letter-spacing: 0.03em; }
 
-    /* Main reading column */
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .slide-num {
+      font-family: var(--display);
+      color: var(--ink);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .budget-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--ochre-soft);
+      color: var(--ochre);
+      font-weight: 600;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Bionic Reading Toggle Pill */
+    .bionic-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(250, 243, 225, 0.9);
+      color: var(--ink);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .bionic-btn:hover {
+      border-color: var(--ochre);
+      background: #fff9eb;
+    }
+    .bionic-btn .bi-mark {
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+    .bionic-btn .bi-mark b {
+      font-weight: 700;
+      color: var(--ochre);
+    }
+    .bionic-btn .bi-state {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(122, 92, 44, 0.12);
+      color: var(--muted);
+    }
+    .bionic-btn.active {
+      background: var(--ink);
+      color: #faf3e1;
+      border-color: var(--ink);
+    }
+    .bionic-btn.active .bi-mark b {
+      color: #f0c26b;
+    }
+    .bionic-btn.active .bi-state {
+      background: rgba(240, 194, 107, 0.22);
+      color: #f5d38c;
+    }
+
+    .size-group {
+      display: inline-flex;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(250, 243, 225, 0.85);
+    }
+    .size-btn {
+      background: transparent;
+      border: none;
+      color: var(--ink-body);
+      padding: 5px 10px;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 0.78rem;
+      cursor: pointer;
+      border-radius: 0;
+    }
+    .size-btn:hover { background: var(--ochre-soft); color: var(--ink); }
+    .size-btn + .size-btn { border-left: 1px solid var(--hairline); }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--sage);
+      opacity: 0.8;
+    }
+
+    /* Warm Physical Paper Sheet Container */
     .main {
-      max-width: 820px;
+      position: relative;
+      z-index: 1;
+      max-width: 840px;
       width: 100%;
-      margin: 0 auto;
-      padding: 32px 26px 96px 26px;
+      margin: 28px auto 96px auto;
+      padding: 0 20px;
       flex: 1;
     }
 
-    h1 {
-      font-size: 1.5rem;
+    .paper-sheet {
+      position: relative;
+      background:
+        radial-gradient(ellipse 90% 45% at 85% 6%, rgba(235, 206, 146, 0.24), transparent 68%),
+        var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 40px 46px 36px 46px;
+      box-shadow: 0 18px 48px rgba(96, 70, 28, 0.09);
+      overflow: hidden;
+    }
+
+    /* Subtle paper fiber grain on the writing sheet itself */
+    .paper-sheet::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.85;
+      background-image: var(--paper-grain);
+      background-repeat: repeat;
+      background-size: 220px 220px;
+    }
+
+    .sheet-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .sheet-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.76rem;
       font-weight: 700;
-      color: var(--ink-strong);
-      margin-bottom: 8px;
-      letter-spacing: -0.01em;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ochre);
+      margin-bottom: 10px;
+    }
+    .sheet-eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 16px;
+      height: 2px;
+      background: var(--ochre);
+    }
+
+    h1 {
+      font-family: var(--display);
+      font-size: 1.68rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 10px;
+      letter-spacing: -0.025em;
+      line-height: 1.22;
     }
 
     .cue-line {
-      font-size: 0.92rem;
+      font-size: 0.96rem;
+      font-weight: 500;
       color: var(--muted);
       font-style: italic;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--hairline);
     }
 
+    /* Spoken Script Reading Area */
     .script-body {
-      font-size: 1.16rem;
-      line-height: 1.78;
-      color: var(--ink);
-      margin-bottom: 28px;
+      font-size: var(--script-size);
+      line-height: 1.82;
+      color: var(--ink-body);
+      font-weight: 400;
+      margin-bottom: 30px;
     }
-    .script-body p { margin-bottom: 18px; }
+    .script-body p { margin-bottom: 20px; }
     .script-body p:last-child { margin-bottom: 0; }
     .script-body strong {
-      color: var(--ink-strong);
+      color: var(--ink);
       font-weight: 700;
+    }
+    .script-body em {
+      color: var(--ochre);
+      font-style: italic;
+      font-weight: 500;
     }
     .script-body ul {
       padding-left: 22px;
@@ -91,114 +309,260 @@
     }
     .script-body code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.94em;
-      color: var(--ink-strong);
-      background: rgba(255, 255, 255, 0.07);
+      font-size: 0.9em;
+      color: var(--ink);
+      background: rgba(159, 103, 32, 0.11);
       padding: 1px 6px;
       border-radius: 5px;
     }
 
-    .next-line {
-      font-size: 0.9rem;
-      color: var(--muted);
-      padding: 12px 0;
-      border-top: 1px solid var(--border);
-      margin-bottom: 18px;
+    /* Bionic Reading Visual Fixation Styles (when toggled ON) */
+    body.bionic-on .script-body,
+    body.bionic-on .qa-list {
+      color: var(--ink-soft);
     }
-    .next-line strong { color: var(--ink); }
+    body.bionic-on b.bf {
+      font-weight: 700;
+      color: var(--ink);
+    }
+    /* Keep existing spoken emphasis keywords gently highlighted while Bionic is ON */
+    body.bionic-on .script-body strong {
+      font-weight: 500;
+      color: var(--ink-body);
+      background: var(--ochre-highlight);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    body.bionic-on .script-body strong b.bf {
+      font-weight: 700;
+      color: var(--ink);
+    }
 
-    /* Quiet collapsible Q&A */
+    .next-line {
+      font-size: 0.94rem;
+      color: var(--muted);
+      padding: 14px 0 18px 0;
+      border-top: 1px solid var(--hairline);
+      margin-bottom: 14px;
+    }
+    .next-line strong { color: var(--ink); font-weight: 700; }
+
+    /* Quiet Collapsible Q&A on Warm Inset Paper */
     details {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
+      background: var(--paper-inset);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 13px 18px;
     }
     summary {
+      font-family: var(--display);
       font-weight: 600;
-      color: var(--muted);
+      color: var(--ink-body);
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
     }
-    summary:hover { color: var(--ink-strong); }
+    summary:hover { color: var(--ochre); }
     .qa-list {
       margin-top: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      font-size: 0.95rem;
-      line-height: 1.6;
-      color: var(--ink);
+      gap: 13px;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: var(--ink-body);
     }
-    .qa-list strong { color: var(--ink-strong); }
+    .qa-list strong { color: var(--ink); font-weight: 700; }
+    .qa-list code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      background: rgba(159, 103, 32, 0.12);
+      color: var(--ink);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
 
-    /* Minimal bottom controls */
+    /* Warm Ochre Glossary Overrides (so dotted words & modal match the paper!) */
+    .g-term {
+      border-bottom: 1.5px dotted rgba(159, 103, 32, 0.7) !important;
+      cursor: help;
+      transition: background 0.15s ease;
+    }
+    .g-term:hover {
+      background: rgba(212, 160, 62, 0.22) !important;
+      border-radius: 3px;
+    }
+    .g-modal-card {
+      background: #fcf6e8 !important;
+      color: #221b12 !important;
+      border: 1px solid rgba(122, 92, 44, 0.24) !important;
+    }
+    .g-modal-badge {
+      color: #825216 !important;
+      background: rgba(212, 160, 62, 0.22) !important;
+    }
+    .g-modal-title { color: #221b12 !important; }
+    .g-modal-simple { color: #362c1e !important; }
+    .g-modal-project {
+      background: rgba(46, 111, 86, 0.1) !important;
+      border-left-color: #2e6f56 !important;
+      color: #1a4b38 !important;
+    }
+
+    /* Minimal Bottom Controls */
     .footer-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: var(--bg);
-      border-top: 1px solid var(--border);
-      padding: 12px 26px;
+      z-index: 50;
+      background: rgba(246, 238, 217, 0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--hairline);
+      padding: 11px 26px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
     }
     .nav-group { display: flex; gap: 10px; }
-    button {
-      background: var(--surface);
-      color: var(--ink-strong);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 14px;
+    .nav-pill {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-family: var(--sans);
       font-weight: 600;
       font-size: 0.85rem;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    button:hover { background: #222226; }
-    button:disabled { opacity: 0.3; cursor: not-allowed; }
-    .hint { font-size: 0.8rem; color: var(--muted); }
+    .nav-pill:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .nav-pill:disabled { opacity: 0.32; cursor: not-allowed; pointer-events: none; }
+    .hint { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+
+    @media (max-width: 720px) {
+      .paper-sheet { padding: 26px 22px; }
+      .topbar { padding: 10px 16px; }
+      .footer-nav { padding: 10px 16px; }
+      .hint { display: none; }
+    }
   </style>
 </head>
+
 <body>
   <header class="topbar">
     <div class="topbar-left">
       <span class="slide-num" id="slidePill">Slide 01 / 12</span>
-      <span id="timeBudget">~0:30</span>
+      <span class="budget-pill" id="timeBudget">~0:30</span>
     </div>
-    <span id="syncStatus">Synced · Private notes</span>
+
+    <div class="topbar-controls">
+      <button class="bionic-btn" id="bionicToggle" type="button" aria-pressed="false"
+        title="Toggle Bionic Reading fixation highlighting (Shortcut: B)">
+        <span class="bi-mark"><b>Bi</b>onic Reading</span>
+        <span class="bi-state" id="bionicState">Off</span>
+      </button>
+
+      <div class="size-group" aria-label="Text size">
+        <button class="size-btn" id="fontDown" type="button" title="Smaller text">A−</button>
+        <button class="size-btn" id="fontUp" type="button" title="Larger text">A+</button>
+      </div>
+
+      <span class="sync-badge">
+        <span class="sync-dot"></span>
+        <span id="syncStatus">Synced · Private notes</span>
+      </span>
+    </div>
   </header>
 
   <main class="main">
-    <h1 id="slideTitle"></h1>
-    <div class="cue-line" id="actionCue"></div>
-    <div class="script-body" id="scriptCard"></div>
-    <div class="next-line" id="nextBox"></div>
+    <article class="paper-sheet">
+      <div class="sheet-content">
+        <div class="sheet-eyebrow">Speaker Notes</div>
+        <h1 id="slideTitle"></h1>
+        <div class="cue-line" id="actionCue"></div>
+        <div class="script-body" id="scriptCard"></div>
+        <div class="next-line" id="nextBox"></div>
 
-    <details>
-      <summary>Quick Q&amp;A Reference</summary>
-      <div class="qa-list">
-        <div><strong>Why Databricks Jobs instead of Airflow?</strong> All 5 steps live inside Databricks, so Lakeflow Jobs gives native Serverless DAGs, scheduling, retries, and my Quality Gate without maintaining a separate Airflow server.</div>
-        <div><strong>Why NiFi instead of calling APIs from Databricks?</strong> Databricks Free Edition blocks direct outbound calls to external APIs, and decoupling ingestion with NiFi adds retries and provenance.</div>
-        <div><strong>Why Gold if Silver is already clean?</strong> Silver is clean for engineers; Gold models data in a Kimball Star Schema (with <code>bridge_job_skill</code> to avoid double-counting salaries) so dashboards and SwipeHire load fast.</div>
-        <div><strong>What happens if a Data Quality check fails?</strong> All 12 checks log to <code>dq_pipeline_health</code>, then Task 4 raises a <code>RuntimeError</code> and blocks Task 5 so bad data never overwrites SwipeHire.</div>
-        <div><strong>How do you avoid duplicates?</strong> Bronze keeps all 503 raw rows; Silver deduplicates on normalized <code>(company, title)</code> keeping the richest copy (<code>503 → 499</code>), and Gold DQ checks verify 0 duplicate keys.</div>
-        <div><strong>Why the <code>jm_</code> schema prefix?</strong> <code>jm_</code> stands for <em>Job Market</em> — it separates this project's schemas inside the shared <code>workspace</code> catalog.</div>
-        <div><strong>Why does Part 1 start at Step 3?</strong> All 9 steps are documented in Part 1's README; I only created subfolders for steps that produced code or config files.</div>
+        <details id="qaDetails">
+          <summary>Quick Q&amp;A Reference</summary>
+          <div class="qa-list" id="qaList"></div>
+        </details>
       </div>
-    </details>
+    </article>
   </main>
 
   <footer class="footer-nav">
     <div class="nav-group">
-      <button id="prevBtn">← Prev</button>
-      <button id="nextBtn">Next →</button>
+      <button class="nav-pill" id="prevBtn" type="button">← Prev</button>
+      <button class="nav-pill" id="nextBtn" type="button">Next →</button>
     </div>
-    <span class="hint">Click any dotted word for its simple definition</span>
+    <span class="hint">← / → slides · Press B for Bionic Reading · Click dotted terms for definitions</span>
   </footer>
 
+  <script src="glossary.js"></script>
   <script>
+    // Generate tactile warm archival paper grain tile (100% offline, Retina-sharp)
+    (function buildPaperGrain() {
+      try {
+        const size = 220;
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        const img = ctx.createImageData(size, size);
+        const d = img.data;
+        let seed = 88421;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+        for (let y = 0; y < size; y++) {
+          const weft = Math.sin((y / 3.4) * Math.PI * 2) * 0.5 + 0.5;
+          for (let x = 0; x < size; x++) {
+            const warp = Math.sin((x / 3.4) * Math.PI * 2) * 0.5 + 0.5;
+            const weave = weft * 0.5 + warp * 0.5;
+            const r = rand();
+            const r2 = rand();
+            const i = (y * size + x) * 4;
+            if (r < 0.42) {
+              // Warm sepia-ochre paper fiber flecks
+              const depth = (0.42 - r) / 0.42;
+              d[i] = 104;
+              d[i + 1] = 78;
+              d[i + 2] = 38;
+              d[i + 3] = Math.round(depth * 20 + weave * r2 * 8);
+            } else if (r > 0.72) {
+              // Soft sunlit cream paper highlights
+              const lift = (r - 0.72) / 0.28;
+              d[i] = 255;
+              d[i + 1] = 251;
+              d[i + 2] = 238;
+              d[i + 3] = Math.round(lift * 26 + weave * 5);
+            } else {
+              d[i] = 128;
+              d[i + 1] = 98;
+              d[i + 2] = 52;
+              d[i + 3] = Math.round(weave * r2 * 6);
+            }
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        document.documentElement.style.setProperty('--paper-grain', `url(${c.toDataURL('image/png')})`);
+      } catch (e) {}
+    })();
+
+    const QA_HTML = `
+      <div><strong>Why Databricks Jobs instead of Airflow?</strong> All 5 steps live inside Databricks, so Lakeflow Jobs gives native Serverless DAGs, scheduling, retries, and my Quality Gate without maintaining a separate Airflow server.</div>
+      <div><strong>Why NiFi instead of calling APIs from Databricks?</strong> Databricks Free Edition blocks direct outbound calls to external APIs, and decoupling ingestion with NiFi adds retries and provenance.</div>
+      <div><strong>Why Gold if Silver is already clean?</strong> Silver is clean for engineers; Gold models data in a Kimball Star Schema (with <code>bridge_job_skill</code> to avoid double-counting salaries) so dashboards and SwipeHire load fast.</div>
+      <div><strong>What happens if a Data Quality check fails?</strong> All 12 checks log to <code>dq_pipeline_health</code>, then Task 4 raises a <code>RuntimeError</code> and blocks Task 5 so bad data never overwrites SwipeHire.</div>
+      <div><strong>How do you avoid duplicates?</strong> Bronze keeps all raw rows; Silver deduplicates on normalized <code>(company, title)</code> keeping the richest copy, and Gold DQ checks verify 0 duplicate keys.</div>
+      <div><strong>Why the <code>jm_</code> schema prefix?</strong> <code>jm_</code> stands for <em>Job Market</em> — it separates this project's schemas inside the shared <code>workspace</code> catalog.</div>
+      <div><strong>Why does Part 1 start at Step 3?</strong> All 9 steps are documented in Part 1's README; I only created subfolders for steps that produced code or config files.</div>
+    `;
+
     const SCRIPT_SLIDES = [
       {
         title: "Slide 1 — Title",
@@ -331,11 +695,98 @@
     const actionCue = document.getElementById('actionCue');
     const scriptCard = document.getElementById('scriptCard');
     const nextBox = document.getElementById('nextBox');
+    const qaList = document.getElementById('qaList');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
     const syncStatus = document.getElementById('syncStatus');
+    const bionicToggle = document.getElementById('bionicToggle');
+    const bionicState = document.getElementById('bionicState');
+    const fontDown = document.getElementById('fontDown');
+    const fontUp = document.getElementById('fontUp');
 
     let current = 0;
+    let bionicEnabled = false;
+    let fontScale = 1.18;
+
+    try {
+      bionicEnabled = localStorage.getItem('swipehire_bionic_reading') === 'on';
+      const savedSize = parseFloat(localStorage.getItem('swipehire_notes_size'));
+      if (!Number.isNaN(savedSize) && savedSize >= 0.95 && savedSize <= 1.65) {
+        fontScale = savedSize;
+      }
+    } catch (e) {}
+
+    function applyFontSize() {
+      document.documentElement.style.setProperty('--script-size', `${fontScale.toFixed(2)}rem`);
+      try { localStorage.setItem('swipehire_notes_size', fontScale.toFixed(2)); } catch (e) {}
+    }
+
+    // Safely convert plain text using open-source `text-vide` (with 100%-offline fallback)
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function toBionicFragment(text) {
+      const safeText = escapeHtml(text);
+      let html;
+      if (window.textVide && typeof window.textVide.textVide === 'function') {
+        html = window.textVide.textVide(safeText, {
+          sep: ['<b class="bf">', '</b>'],
+          fixationPoint: 2,
+          ignoreHtmlTag: true,
+          ignoreHtmlEntity: true
+        });
+      } else {
+        // Offline fallback matching text-vide's fixation logic
+        html = safeText.replace(/([A-Za-zÀ-ÿ]+)/g, (word) => {
+          const split = word.length <= 3 ? 1 : Math.ceil(word.length * 0.45);
+          return `<b class="bf">${word.slice(0, split)}</b>${word.slice(split)}`;
+        });
+      }
+      const tpl = document.createElement('template');
+      tpl.innerHTML = html;
+      return tpl.content;
+    }
+
+    // Apply Bionic Reading ONLY to text nodes so `.g-term` click listeners remain 100% intact!
+    function applyBionicToElement(rootEl) {
+      if (!rootEl) return;
+      const SKIP = new Set(['SCRIPT', 'STYLE', 'CODE', 'BUTTON', 'B']);
+      const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          let p = node.parentNode;
+          while (p && p !== rootEl) {
+            if (SKIP.has(p.tagName)) return NodeFilter.FILTER_REJECT;
+            p = p.parentNode;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) nodes.push(n);
+      nodes.forEach((node) => {
+        node.parentNode.replaceChild(toBionicFragment(node.nodeValue), node);
+      });
+    }
+
+    function updateBionicUI() {
+      document.body.classList.toggle('bionic-on', bionicEnabled);
+      bionicToggle.classList.toggle('active', bionicEnabled);
+      bionicToggle.setAttribute('aria-pressed', String(bionicEnabled));
+      bionicState.textContent = bionicEnabled ? 'On' : 'Off';
+    }
+
+    function renderQA() {
+      qaList.innerHTML = QA_HTML;
+      if (window.annotateGlossary) {
+        window.annotateGlossary(qaList);
+      }
+      if (bionicEnabled) {
+        applyBionicToElement(qaList);
+      }
+    }
 
     function renderSlide(idx) {
       if (idx < 0 || idx >= SCRIPT_SLIDES.length) return;
@@ -358,11 +809,35 @@
 
       prevBtn.disabled = current === 0;
       nextBtn.disabled = current === SCRIPT_SLIDES.length - 1;
+
       if (window.annotateGlossary) {
         window.annotateGlossary(scriptCard);
       }
+      if (bionicEnabled) {
+        applyBionicToElement(scriptCard);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    function toggleBionic() {
+      bionicEnabled = !bionicEnabled;
+      try {
+        localStorage.setItem('swipehire_bionic_reading', bionicEnabled ? 'on' : 'off');
+      } catch (e) {}
+      updateBionicUI();
+      renderSlide(current);
+      renderQA();
+    }
+
+    bionicToggle.addEventListener('click', toggleBionic);
+    fontDown.addEventListener('click', () => {
+      fontScale = Math.max(0.96, fontScale - 0.08);
+      applyFontSize();
+    });
+    fontUp.addEventListener('click', () => {
+      fontScale = Math.min(1.62, fontScale + 0.08);
+      applyFontSize();
+    });
 
     function notifyDeck(idx) {
       try {
@@ -395,6 +870,8 @@
         go(0);
       } else if (e.key === 'End') {
         go(SCRIPT_SLIDES.length - 1);
+      } else if (e.key.toLowerCase() === 'b') {
+        toggleBionic();
       }
     });
 
@@ -417,18 +894,22 @@
     });
 
     window.addEventListener('load', () => {
+      applyFontSize();
+      updateBionicUI();
       renderSlide(current);
-      if (window.annotateGlossary) {
-        window.annotateGlossary(document.querySelector('details'));
-      }
+      renderQA();
       try {
         if (window.opener && !window.opener.closed) {
           window.opener.postMessage({ type: 'SWIPEHIRE_PRESENTER_READY' }, '*');
         }
       } catch (e) {}
     });
+
+    applyFontSize();
+    updateBionicUI();
     renderSlide(0);
+    renderQA();
   </script>
-  <script src="glossary.js"></script>
 </body>
+
 </html>
