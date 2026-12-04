@@ -1,5 +1,6 @@
 # Job Market Analytics Pipeline for Data Engineers — "SwipeHire"
 
+[![View Interactive Presentation](https://img.shields.io/badge/✨_View_Interactive_Presentation-Live_Slides-277355?style=for-the-badge)](https://rositsaracheva.github.io/ironhack-course/Week%2009%20-%20Final%20Project_Job%20Market%20for%20Data%20Engineers/presentation.html)
 [![Try SwipeHire on Phone (Public, No Login)](https://img.shields.io/badge/📱_Try_SwipeHire_Public_App-No_Login_Needed-10B981?style=for-the-badge)](https://swipehire-rosi.streamlit.app)
 [![Launch SwipeHire (Databricks)](https://img.shields.io/badge/🔥_Launch_SwipeHire_App-Databricks_Apps-E11D48?style=for-the-badge)](https://swipehire-job-market-7474645737278966.aws.databricksapps.com)
 [![Open Live BI Dashboard](https://img.shields.io/badge/📊_Open_Live_Dashboard-Databricks_BI-0072B2?style=for-the-badge)](https://dbc-9044289c-3f13.cloud.databricks.com/dashboardsv3/01f1ecd13a9c10f599071f1099278752/published?o=7474645737278966)
@@ -17,15 +18,15 @@ This is my final project for the IronHack Data Engineering course. I am building
 
 ## 1. Project map — one folder per Part
 
-| Part | Folder | What happens here | Day | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| 1 | [Part 1 - Setup and Ingestion](./Part%201%20-%20Setup%20and%20Ingestion) | Databricks and Docker setup, Bronze/Silver/Gold schemas, NiFi flows that download raw jobs from 4 APIs + upload to Databricks Volume | Day 1 | ✅ Complete |
-| 2 | [Part 2 - Bronze and Silver](./Part%202%20-%20Bronze%20and%20Silver) | Load raw files into Bronze tables, clean and deduplicate into Silver, extract skills & `work_mode` | Day 1 | ✅ Complete |
-| 3 | [Part 3 - Gold and Data Quality](./Part%203%20-%20Gold%20and%20Data%20Quality) | Star schema in Gold (8 tables) and 12 automated data quality checks (`12/12 PASS`) | Day 1 | ✅ Complete |
-| 4 | [Part 4 - Dashboard](./Part%204%20-%20Dashboard) | First version of the analytics dashboard (3-page Databricks BI Dashboard, published live) | Day 2 | ✅ Complete |
-| 5 | [Part 5 - Match Engine](./Part%205%20-%20Match%20Engine) | 31 candidate profiles (my profile + 30 synthetic) and 100-point explainable match engine (1,860 ranked pairs) | Day 2 | ✅ Complete |
-| 6 | [Part 6 - SwipeHire App](./Part%206%20-%20SwipeHire%20App) | Mobile-ready Tinder-style swipe app live on **Databricks Apps** + **Public Zero-Login Phone App** (`swipehire-rosi.streamlit.app`) | Day 3 | ✅ Complete |
-| 7 | [Part 7 - Orchestration and Final Docs](./Part%207%20-%20Orchestration%20and%20Final%20Docs) | Daily 5-task Serverless Databricks Job DAG (with Data Quality Gate — verified green run!) & final portfolio docs | Day 3 | ✅ Complete |
+| Part | Folder | What happens here | Status |
+| :--- | :--- | :--- | :--- |
+| 1 | [Part 1 - Setup and Ingestion](./Part%201%20-%20Setup%20and%20Ingestion) | Databricks and Docker setup, Bronze/Silver/Gold schemas, NiFi flows that download raw jobs from 4 APIs + upload to Databricks Volume | ✅ Complete |
+| 2 | [Part 2 - Bronze and Silver](./Part%202%20-%20Bronze%20and%20Silver) | Load raw files into Bronze tables, clean and deduplicate into Silver, extract skills & `work_mode` | ✅ Complete |
+| 3 | [Part 3 - Gold and Data Quality](./Part%203%20-%20Gold%20and%20Data%20Quality) | Star schema in Gold (8 tables) and 12 automated data quality checks (`12/12 PASS`) | ✅ Complete |
+| 4 | [Part 4 - Dashboard](./Part%204%20-%20Dashboard) | First version of the analytics dashboard (3-page Databricks BI Dashboard, published live) | ✅ Complete |
+| 5 | [Part 5 - Match Engine](./Part%205%20-%20Match%20Engine) | 31 candidate profiles (my profile + 30 synthetic) and 100-point explainable match engine (1,860 ranked pairs) | ✅ Complete |
+| 6 | [Part 6 - SwipeHire App](./Part%206%20-%20SwipeHire%20App) | Mobile-ready Tinder-style swipe app live on **Databricks Apps** + **Public Zero-Login Phone App** (`swipehire-rosi.streamlit.app`) | ✅ Complete |
+| 7 | [Part 7 - Orchestration and Final Docs](./Part%207%20-%20Orchestration%20and%20Final%20Docs) | Daily 5-task Serverless Databricks Job DAG (with Data Quality Gate — verified green run!) & final portfolio docs | ✅ Complete |
 
 Inside each Part, files live in a folder named after the step (e.g. `Step 3 - Databricks Layers`), and the Part's own README has a table that says which file belongs to which step. Screenshots go in the `images/` folder of the Part.
 
@@ -93,5 +94,4 @@ flowchart LR
 ## 6. Planning decisions (Part 0)
 
 - **What I decided:** the topic (Job Market Analytics for Data Engineers), covering **global tech and data job postings**, and adding a two-sided matching app on top of the analytics. I chose the "Professional" pipeline (NiFi → Bronze/Silver/Gold → star schema → data quality checks → scheduled jobs).
-- **Time available:** 3 days. Day 1 is Parts 1–3, Day 2 is Parts 4–5, Day 3 is Parts 6–7.
 - **Databricks Free Edition limits I had to plan around:** serverless compute only; outbound internet from Databricks is restricted to trusted domains (so NiFi does the API calls on my Mac); apps stop after 24 hours and need a manual restart; 1 small SQL warehouse; daily compute quota.

@@ -1052,7 +1052,7 @@
         <div class="kicker">10 · Reflection</div>
         <h2>Current Limitations &amp; Future Improvements</h2>
         <p class="lead">
-          Honest trade-offs from building end-to-end in one week — and how I would evolve this pipeline next.
+          Honest trade-offs from building this end-to-end pipeline — and how I would evolve it next.
         </p>
 
         <div class="cols-2" style="border-top:1px solid var(--hairline); padding-top:28px;">
@@ -1377,9 +1377,6 @@
     const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
     const startIdx = hashMatch ? Math.min(slides.length - 1, Math.max(0, parseInt(hashMatch[1], 10) - 1)) : 0;
     goTo(startIdx);
-    window.addEventListener('load', () => {
-      openPresenterWindow();
-    });
   </script>
 </body>
 

@@ -9,3 +9,8 @@
 .DS_Store
 __pycache__/
 .venv/
+
+# keep private presentation script and speaker notes out of GitHub
+PRESENTATION_SCRIPT.md
+presenter_notes.html
+glossary.js

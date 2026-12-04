@@ -2,7 +2,7 @@
 
 **Goal of this part:** model my clean Silver tables into a **Kimball Star Schema** inside `workspace.jm_gold` (dimensions, fact table, skill bridge table, and pre-computed analytics marts) and build **automated data quality checks** that log pipeline health into a Gold table for the dashboard.
 
-**Status:** ✅ Complete (Steps 1–2 both verified — Day 1 milestone complete! 🎉)
+**Status:** ✅ Complete (Steps 1–2 both verified!)
 
 ## Where is everything in this part?
 
