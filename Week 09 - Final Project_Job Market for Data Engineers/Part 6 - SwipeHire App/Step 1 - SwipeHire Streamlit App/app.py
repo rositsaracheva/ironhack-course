@@ -45,6 +45,7 @@ DASHBOARD_URL = os.getenv(
     "https://dbc-9044289c-3f13.cloud.databricks.com/dashboardsv3/01f1ecd13a9c10f599071f1099278752/published?o=7474645737278966",
 )
 IS_LIVE_DBX = backend.is_databricks_live()
+IS_MOBILE_PREVIEW = str(st.query_params.get("mode", "")).strip().lower() == "mobile"
 
 
 def _stretch_kwargs(fn) -> dict:
@@ -86,7 +87,9 @@ _render_html(
       .block-container {
         padding-top: 2.2rem;
         padding-bottom: 2.4rem;
-        max-width: 1180px;
+        max-width: """
+    + ("460px" if IS_MOBILE_PREVIEW else "1180px")
+    + """;
       }
       .hero-bar {
         display: flex;
@@ -675,8 +678,12 @@ if app_mode == "👩‍💻 Swipe Jobs":
         recruiter_interested = (active_cand_id, jid) in recruiter_likes
         interest_badge = '<span class="pill pill-match">💌 Recruiter liked your profile!</span>' if recruiter_interested else ""
 
-        # Desktop 2-column split (stacks cleanly on phones!)
-        col_deck, col_detail = st.columns([1.45, 1.0], gap="large")
+        # Desktop 2-column split on Web; single-column thumb-friendly stack in Phone mode
+        if IS_MOBILE_PREVIEW:
+            col_deck = st.container()
+            col_detail = st.container()
+        else:
+            col_deck, col_detail = st.columns([1.45, 1.0], gap="large")
 
         with col_deck:
             card_html = f"""
@@ -873,7 +880,11 @@ elif app_mode == "🧑‍💼 Recruiter":
             target_sal = c["min_salary_eur_yr"]
             sal_text = f"€{_safe_int(target_sal):,}+/yr" if pd.notna(target_sal) and target_sal else "Flexible"
 
-            col_cdeck, col_cdetail = st.columns([1.45, 1.0], gap="large")
+            if IS_MOBILE_PREVIEW:
+                col_cdeck = st.container()
+                col_cdetail = st.container()
+            else:
+                col_cdeck, col_cdetail = st.columns([1.45, 1.0], gap="large")
             with col_cdeck:
                 cand_html = f"""
                 <div class="swipe-card">

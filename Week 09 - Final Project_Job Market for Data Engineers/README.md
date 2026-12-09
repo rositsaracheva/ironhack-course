@@ -1,10 +1,9 @@
 # Job Market Analytics Pipeline for Data Engineers — "SwipeHire"
 
-[![View Interactive Presentation](https://img.shields.io/badge/✨_View_Interactive_Presentation-Live_Slides-277355?style=for-the-badge)](https://rositsaracheva.github.io/ironhack-course/Week%2009%20-%20Final%20Project_Job%20Market%20for%20Data%20Engineers/presentation.html)
-[![Try SwipeHire on Phone (Public, No Login)](https://img.shields.io/badge/📱_Try_SwipeHire_Public_App-No_Login_Needed-10B981?style=for-the-badge)](https://swipehire-rosi.streamlit.app)
-[![Launch SwipeHire (Databricks)](https://img.shields.io/badge/🔥_Launch_SwipeHire_App-Databricks_Apps-E11D48?style=for-the-badge)](https://swipehire-job-market-7474645737278966.aws.databricksapps.com)
-[![Open Live BI Dashboard](https://img.shields.io/badge/📊_Open_Live_Dashboard-Databricks_BI-0072B2?style=for-the-badge)](https://dbc-9044289c-3f13.cloud.databricks.com/dashboardsv3/01f1ecd13a9c10f599071f1099278752/published?o=7474645737278966)
-[![View Dashboard Screenshots](https://img.shields.io/badge/🖼️_Dashboard_Previews-Part_4_Gallery-009E73?style=for-the-badge)](./Part%204%20-%20Dashboard/README.md#screenshots)
+[![Interactive Presentation](https://img.shields.io/badge/✨_Interactive_Presentation-Live_Slides-277355?style=for-the-badge)](https://rositsaracheva.github.io/ironhack-course/Week%2009%20-%20Final%20Project_Job%20Market%20for%20Data%20Engineers/presentation.html)
+[![SwipeHire Web Version](https://img.shields.io/badge/🌐_SwipeHire-Web_Version-1F6349?style=for-the-badge)](https://swipehire-rosi.streamlit.app)
+[![SwipeHire Phone Version](https://img.shields.io/badge/📱_SwipeHire-Phone_Version-10B981?style=for-the-badge)](https://swipehire-rosi.streamlit.app/?mode=mobile)
+[![Dashboard Screenshots](https://img.shields.io/badge/🖼️_BI_Dashboard-Screenshots-0072B2?style=for-the-badge)](./Part%204%20-%20Dashboard/README.md#screenshots)
 ![Pipeline Status](https://img.shields.io/badge/Data_Quality-12%2F12_PASS-0F766E?style=for-the-badge)
 
 This is my final project for the IronHack Data Engineering course. I am building an end-to-end data pipeline that collects **job postings worldwide (remote, hybrid, and on-site)**, cleans and models them, and then uses them in two ways:
