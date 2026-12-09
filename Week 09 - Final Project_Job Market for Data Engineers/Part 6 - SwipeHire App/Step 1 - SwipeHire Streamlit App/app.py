@@ -68,10 +68,19 @@ DF_STRETCH = _stretch_kwargs(st.dataframe)
 LINK_STRETCH = _stretch_kwargs(st.link_button)
 
 
+def _render_html(markup: str) -> None:
+    """
+    Strips leading indentation and blank lines from HTML blocks before passing
+    them to st.markdown so CommonMark NEVER misreads indented HTML as a code block!
+    """
+    compact = "\n".join(line.strip() for line in markup.splitlines() if line.strip())
+    st.markdown(compact, unsafe_allow_html=True)
+
+
 # ------------------------------------------------------------------------------
 # 2. Responsive Desktop Web + Mobile CSS (Warm Minimalist Botanical Polish)
 # ------------------------------------------------------------------------------
-st.markdown(
+_render_html(
     """
     <style>
       .block-container {
@@ -279,8 +288,7 @@ st.markdown(
         }
       }
     </style>
-    """,
-    unsafe_allow_html=True,
+    """
 )
 
 
@@ -350,17 +358,10 @@ def breakdown_bars_html(skill_sc: float, mode_sc: float, sen_sc: float, sal_sc: 
     for label, val, max_v, color in rows:
         pct = max(0.0, min(100.0, (val / max_v) * 100.0)) if max_v else 0.0
         parts.append(
-            f"""
-            <div class="score-row">
-              <div class="score-row-top">
-                <span>{html.escape(label)}</span>
-                <span>{val:.0f} / {max_v:.0f}</span>
-              </div>
-              <div class="score-track">
-                <div class="score-fill" style="width:{pct:.1f}%; background:{color};"></div>
-              </div>
-            </div>
-            """
+            f'<div class="score-row">'
+            f'<div class="score-row-top"><span>{html.escape(label)}</span><span>{val:.0f} / {max_v:.0f}</span></div>'
+            f'<div class="score-track"><div class="score-fill" style="width:{pct:.1f}%; background:{color};"></div></div>'
+            f'</div>'
         )
     return "".join(parts)
 
@@ -473,14 +474,13 @@ except Exception as exc:
 # 5. Top Hero Bar (Clean on Desktop Web AND Mobile!)
 # ------------------------------------------------------------------------------
 env_label = "🌐 Live Web & Mobile · Databricks Lakehouse" if IS_LIVE_DBX else "🌐 Web & Mobile App · Synced from Databricks Gold"
-st.markdown(
+_render_html(
     f"""
     <div class="hero-bar">
       <p class="hero-title">🔥 SwipeHire — Data Job Matcher</p>
       <span class="env-badge">{env_label}</span>
     </div>
-    """,
-    unsafe_allow_html=True,
+    """
 )
 st.caption(
     "Built by **Rositsa Racheva K.** · Apache NiFi → Databricks Medallion Lakehouse (Bronze / Silver / Gold) → 100-Point Explainable Match Engine."
@@ -574,9 +574,8 @@ recruiter_likes = set(
 
 if st.session_state["last_mutual_match"]:
     st.balloons()
-    st.markdown(
-        f'<div class="mutual-banner">🎉 IT\'S A MUTUAL MATCH! — {html.escape(str(st.session_state["last_mutual_match"]))}</div>',
-        unsafe_allow_html=True,
+    _render_html(
+        f'<div class="mutual-banner">🎉 IT\'S A MUTUAL MATCH! — {html.escape(str(st.session_state["last_mutual_match"]))}</div>'
     )
     st.session_state["last_mutual_match"] = None
 elif st.session_state["last_saved_notice"]:
@@ -709,7 +708,7 @@ if app_mode == "👩‍💻 Swipe Jobs":
               <div>{chips_html(card['missing_skills'], 'pill-missing', 'None — you match all listed skills!')}</div>
             </div>
             """
-            st.markdown(card_html, unsafe_allow_html=True)
+            _render_html(card_html)
 
             # Action buttons with unique per-card keys (prevents any duplicate/stale click bug!)
             btn_l, btn_s, btn_r = st.columns([1.2, 0.85, 1.2])
@@ -767,7 +766,8 @@ if app_mode == "👩‍💻 Swipe Jobs":
             )
             desc = _safe_text(card.get("description_clean"), "No description available.")
             desc_preview = desc[:1600] + ("..." if len(desc) > 1600 else "")
-            st.markdown(
+            desc_html = html.escape(desc_preview).replace("\r\n", "\n").replace("\n", "<br>")
+            _render_html(
                 f"""
                 <div class="side-panel">
                   <div class="side-title">Score Breakdown (100-Point Engine)</div>
@@ -775,10 +775,9 @@ if app_mode == "👩‍💻 Swipe Jobs":
                 </div>
                 <div class="side-panel">
                   <div class="side-title">Role Overview</div>
-                  <div class="desc-box">{html.escape(desc_preview)}</div>
+                  <div class="desc-box">{desc_html}</div>
                 </div>
-                """,
-                unsafe_allow_html=True,
+                """
             )
             job_url = _safe_text(card.get("job_url"), "")
             if job_url.startswith(("http://", "https://")):
@@ -905,7 +904,7 @@ elif app_mode == "🧑‍💼 Recruiter":
                   <div>{chips_html(c['missing_skills'], 'pill-missing', 'Matches 100% of listed skills!')}</div>
                 </div>
                 """
-                st.markdown(cand_html, unsafe_allow_html=True)
+                _render_html(cand_html)
 
                 b_l, b_s, b_r = st.columns([1.2, 0.85, 1.2])
                 if b_l.button("❌ Pass", key=f"rec_pass_{selected_job_id}_{cid}", **BTN_STRETCH):
@@ -935,7 +934,7 @@ elif app_mode == "🧑‍💼 Recruiter":
                 )
                 role_sal = selected_job["salary_mid_eur_yr"]
                 role_sal_str = f"€{_safe_int(role_sal):,}/yr" if pd.notna(role_sal) and role_sal else "Salary undisclosed"
-                st.markdown(
+                _render_html(
                     f"""
                     <div class="side-panel">
                       <div class="side-title">Candidate Fit Breakdown</div>
@@ -948,8 +947,7 @@ elif app_mode == "🧑‍💼 Recruiter":
                       <div class="section-label">Role Required Skills</div>
                       <div>{chips_html(selected_job['skills'], 'pill-neutral', 'No specific skills parsed')}</div>
                     </div>
-                    """,
-                    unsafe_allow_html=True,
+                    """
                 )
 
 
