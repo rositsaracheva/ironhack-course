@@ -1,20 +1,23 @@
 """
 ==============================================================================
-Part 6 - Step 1 & 2: SwipeHire Dual-Mode Backend (Databricks + Public Mobile)
+Part 6 - Step 1 & 2: SwipeHire Dual-Mode Backend (Databricks + Public Web/Mobile)
 ==============================================================================
 I designed this backend to work seamlessly in TWO environments with zero code
-changes:
+changes and zero swipe crashes:
   1. LIVE DATABRICKS MODE (when deployed in Databricks Apps with
      DATABRICKS_WAREHOUSE_ID injected via app.yaml):
        - Authenticates automatically using Databricks SDK Config() (Service Principal)
        - Reads live Gold Delta tables (`workspace.jm_gold.*`)
-       - Writes right/left swipes directly back to `workspace.jm_gold.app_swipes`
-  2. PUBLIC MOBILE DEMO MODE (when hosted free on Streamlit Community Cloud for
-     WhatsApp / LinkedIn / CV sharing with ZERO login):
+       - Writes right/left swipes back to `workspace.jm_gold.app_swipes` using
+         safe named SQL parameters, with an automatic session-state fallback so
+         a sleeping warehouse or transient error can NEVER crash the web app!
+  2. PUBLIC WEB & MOBILE MODE (when hosted free on Streamlit Community Cloud for
+     live web demos, WhatsApp, LinkedIn, and CV sharing with ZERO login):
        - Reads my exported Gold snapshot (`gold_snapshot/*.json`, synced directly
          from `workspace.jm_gold`)
-       - Stores each phone visitor's swipes privately in `st.session_state` so
-         everyone can swipe & trigger Mutual Matches independently on their phone!
+       - Stores each visitor's swipes privately in `st.session_state` so every
+         web and phone user can swipe, undo, reset, and trigger Mutual Matches
+         independently!
 """
 
 import ast
@@ -28,6 +31,8 @@ import streamlit as st
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 SNAPSHOT_DIR = os.path.join(APP_DIR, "gold_snapshot")
+
+SWIPE_COLS = ["swipe_id", "actor_role", "candidate_id", "job_id", "direction", "swiped_at"]
 
 
 def is_databricks_live() -> bool:
@@ -63,7 +68,10 @@ def _execute_query(query: str, params=None, fetch: bool = True) -> pd.DataFrame:
         try:
             conn = get_sql_connection()
             with conn.cursor() as cursor:
-                cursor.execute(query, params)
+                if params is not None:
+                    cursor.execute(query, parameters=params)
+                else:
+                    cursor.execute(query)
                 if not fetch:
                     return pd.DataFrame()
                 rows = cursor.fetchall()
@@ -127,6 +135,14 @@ def _to_float_or_none(v):
         return None
 
 
+def _clean_str_cols(df: pd.DataFrame, cols: tuple, default: str = "") -> pd.DataFrame:
+    """Replaces NaN/None in text columns with clean strings so UI cards never display 'nan'."""
+    for col in cols:
+        if col in df.columns:
+            df[col] = df[col].fillna(default).astype(str)
+    return df
+
+
 @st.cache_data(ttl=300)
 def load_candidates() -> pd.DataFrame:
     """I load all 31 candidate profiles (my real profile + 30 synthetic personas)."""
@@ -143,6 +159,10 @@ def load_candidates() -> pd.DataFrame:
         df = _load_snapshot_df("dim_candidate.json")
 
     if not df.empty:
+        _clean_str_cols(
+            df,
+            ("candidate_id", "full_name", "headline", "target_role_category", "seniority", "country", "timezone", "bio"),
+        )
         df["skills"] = df["skills"].apply(parse_list_col)
         df["preferred_work_modes"] = df["preferred_work_modes"].apply(parse_list_col)
         df["is_synthetic"] = df["is_synthetic"].apply(_to_bool)
@@ -168,6 +188,11 @@ def load_jobs() -> pd.DataFrame:
         df = _load_snapshot_df("fact_job_posting.json")
 
     if not df.empty:
+        _clean_str_cols(
+            df,
+            ("job_id", "source_name", "title", "company_name", "country", "location_raw",
+             "work_mode", "employment_type", "seniority", "role_category", "description_clean", "job_url"),
+        )
         df["skills"] = df["skills"].apply(parse_list_col)
         df["is_data_role"] = df["is_data_role"].apply(_to_bool)
         df["skill_count"] = pd.to_numeric(df["skill_count"], errors="coerce").fillna(0).astype(int)
@@ -196,18 +221,26 @@ def load_matches() -> pd.DataFrame:
         """)
     else:
         df = _load_snapshot_df("fact_job_candidate_match.json")
-        # Join description_clean from fact_job_posting in memory so the JSON snapshot stays tiny & fast on phones
+        # Join description_clean from fact_job_posting in memory so the JSON snapshot stays tiny & fast
         jobs_desc = load_jobs()[["job_id", "description_clean"]]
         df = df.merge(jobs_desc, on="job_id", how="left")
 
     if not df.empty:
+        _clean_str_cols(
+            df,
+            ("candidate_id", "candidate_name", "candidate_headline", "candidate_seniority",
+             "job_id", "job_title", "company_name", "role_category", "work_mode",
+             "job_seniority", "country", "source_name", "job_url", "match_tier",
+             "match_explanation", "description_clean"),
+        )
         df["matching_skills"] = df["matching_skills"].apply(parse_list_col)
         df["missing_skills"] = df["missing_skills"].apply(parse_list_col)
         df["is_data_role"] = df["is_data_role"].apply(_to_bool)
         for col in ("match_score", "matching_skill_count", "missing_skill_count"):
             df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0).astype(int)
-        for col in ("skill_score", "work_mode_score", "seniority_score", "salary_score", "salary_mid_eur_yr"):
-            df[col] = df[col].apply(_to_float_or_none)
+        for col in ("skill_score", "work_mode_score", "seniority_score", "salary_score"):
+            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0.0).astype(float)
+        df["salary_mid_eur_yr"] = df["salary_mid_eur_yr"].apply(_to_float_or_none)
     return df
 
 
@@ -223,6 +256,7 @@ def load_skills_summary() -> pd.DataFrame:
     else:
         df = _load_snapshot_df("dim_skill.json")
     if not df.empty:
+        _clean_str_cols(df, ("skill_name", "skill_category"))
         for col in ("total_mentions", "data_role_mentions"):
             df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0).astype(int)
     return df
@@ -246,6 +280,7 @@ def load_skill_pairs() -> pd.DataFrame:
     else:
         df = _load_snapshot_df("agg_skill_cooccurrence.json")
     if not df.empty:
+        _clean_str_cols(df, ("skill_a", "skill_b"))
         df["cooccurrence_count"] = pd.to_numeric(df["cooccurrence_count"], errors="coerce").fillna(0).astype(int)
     return df
 
@@ -287,74 +322,144 @@ def _load_live_swipes() -> pd.DataFrame:
     """)
 
 
+def _ensure_demo_swipes() -> list:
+    """Initialises per-visitor swipe session state cleanly."""
+    if "demo_swipes" not in st.session_state:
+        try:
+            seed_df = _load_snapshot_df("app_swipes_seed.json")
+            records = seed_df.to_dict("records") if not seed_df.empty else []
+        except Exception:
+            records = []
+        st.session_state["demo_swipes"] = records
+    return st.session_state["demo_swipes"]
+
+
 def load_swipes() -> pd.DataFrame:
     """
-    In Live Databricks mode, reads from workspace.jm_gold.app_swipes.
-    In Public Mobile Demo mode, uses per-visitor session state seeded with the
-    4 demo recruiter likes so every phone user gets a clean private session!
+    In Live Databricks mode, reads from workspace.jm_gold.app_swipes (merged with
+    any session fallback swipes if a transient SQL issue occurred).
+    In Public Web/Mobile mode, uses per-visitor session state seeded with the
+    4 demo recruiter likes so every user gets a clean private session!
     """
     if is_databricks_live():
-        return _load_live_swipes()
+        try:
+            base_df = _load_live_swipes()
+        except Exception:
+            base_df = pd.DataFrame(columns=SWIPE_COLS)
+        overlay = st.session_state.get("live_swipes_fallback", [])
+        if overlay:
+            base_df = pd.concat([pd.DataFrame(overlay, columns=SWIPE_COLS), base_df], ignore_index=True)
+        removed_ids = st.session_state.get("live_removed_swipe_ids", set())
+        if removed_ids and not base_df.empty:
+            base_df = base_df[~base_df["swipe_id"].astype(str).isin(removed_ids)]
+        return _clean_str_cols(base_df.copy(), tuple(SWIPE_COLS))
 
-    if "demo_swipes" not in st.session_state:
-        seed_df = _load_snapshot_df("app_swipes_seed.json")
-        st.session_state["demo_swipes"] = seed_df.to_dict("records")
-    cols = ["swipe_id", "actor_role", "candidate_id", "job_id", "direction", "swiped_at"]
-    return pd.DataFrame(st.session_state["demo_swipes"], columns=cols)
+    records = _ensure_demo_swipes()
+    df = pd.DataFrame(records, columns=SWIPE_COLS) if records else pd.DataFrame(columns=SWIPE_COLS)
+    return _clean_str_cols(df, tuple(SWIPE_COLS))
 
 
-def record_swipe(actor_role: str, candidate_id: str, job_id: str, direction: str) -> None:
-    """Persists a right/left swipe to Delta Lake (Databricks) or session state (Public Mobile)."""
+def record_swipe(actor_role: str, candidate_id: str, job_id: str, direction: str) -> str:
+    """
+    Persists a right/left swipe to Delta Lake (Databricks) or session state
+    (Public Web/Mobile), returning the new swipe_id so Undo works cleanly!
+    Never raises an unhandled crash to the UI.
+    """
     swipe_id = str(uuid.uuid4())[:12]
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    rec = {
+        "swipe_id": swipe_id,
+        "actor_role": str(actor_role),
+        "candidate_id": str(candidate_id),
+        "job_id": str(job_id),
+        "direction": str(direction),
+        "swiped_at": now_iso,
+    }
+
     if is_databricks_live():
-        _execute_query(
-            """
-            INSERT INTO workspace.jm_gold.app_swipes
-                (swipe_id, actor_role, candidate_id, job_id, direction, swiped_at)
-            VALUES (?, ?, ?, ?, ?, ?)
-            """,
-            params=(swipe_id, actor_role, candidate_id, job_id, direction, now_iso),
-            fetch=False,
-        )
-        _load_live_swipes.clear()
+        try:
+            _execute_query(
+                """
+                INSERT INTO workspace.jm_gold.app_swipes
+                    (swipe_id, actor_role, candidate_id, job_id, direction, swiped_at)
+                VALUES (:swipe_id, :actor_role, :candidate_id, :job_id, :direction, :swiped_at)
+                """,
+                params=rec,
+                fetch=False,
+            )
+            _load_live_swipes.clear()
+        except Exception:
+            # Seamless fallback to session state so the live web demo NEVER breaks!
+            st.session_state.setdefault("live_swipes_fallback", []).insert(0, rec)
     else:
-        load_swipes()  # ensures session_state["demo_swipes"] is initialized
-        st.session_state["demo_swipes"].insert(0, {
-            "swipe_id": swipe_id,
-            "actor_role": actor_role,
-            "candidate_id": candidate_id,
-            "job_id": job_id,
-            "direction": direction,
-            "swiped_at": now_iso,
-        })
+        _ensure_demo_swipes().insert(0, rec)
+
+    return swipe_id
+
+
+def delete_swipe_by_id(swipe_id: str) -> None:
+    """Removes a single swipe by ID so the Undo button works in both live and public modes."""
+    if not swipe_id:
+        return
+    sid = str(swipe_id)
+    if is_databricks_live():
+        try:
+            _execute_query(
+                "DELETE FROM workspace.jm_gold.app_swipes WHERE swipe_id = :swipe_id",
+                params={"swipe_id": sid},
+                fetch=False,
+            )
+            _load_live_swipes.clear()
+        except Exception:
+            st.session_state.setdefault("live_removed_swipe_ids", set()).add(sid)
+        if "live_swipes_fallback" in st.session_state:
+            st.session_state["live_swipes_fallback"] = [
+                r for r in st.session_state["live_swipes_fallback"] if str(r.get("swipe_id")) != sid
+            ]
+    else:
+        records = _ensure_demo_swipes()
+        st.session_state["demo_swipes"] = [r for r in records if str(r.get("swipe_id")) != sid]
 
 
 def reset_my_swipes(actor_role: str, candidate_id: str = None, job_id: str = None) -> None:
-    """Resets swipes for the active candidate/job so demos can be replayed cleanly."""
+    """Resets swipes for the active candidate/job so live demos can be replayed cleanly."""
     if is_databricks_live():
-        if actor_role == "job_seeker" and candidate_id:
-            _execute_query(
-                "DELETE FROM workspace.jm_gold.app_swipes WHERE actor_role = 'job_seeker' AND candidate_id = ?",
-                params=(candidate_id,),
-                fetch=False,
-            )
-        elif actor_role == "recruiter" and job_id:
-            _execute_query(
-                "DELETE FROM workspace.jm_gold.app_swipes WHERE actor_role = 'recruiter' AND job_id = ?",
-                params=(job_id,),
-                fetch=False,
-            )
-        _load_live_swipes.clear()
+        try:
+            if actor_role == "job_seeker" and candidate_id:
+                _execute_query(
+                    "DELETE FROM workspace.jm_gold.app_swipes WHERE actor_role = 'job_seeker' AND candidate_id = :cid",
+                    params={"cid": str(candidate_id)},
+                    fetch=False,
+                )
+            elif actor_role == "recruiter" and job_id:
+                _execute_query(
+                    "DELETE FROM workspace.jm_gold.app_swipes WHERE actor_role = 'recruiter' AND job_id = :jid",
+                    params={"jid": str(job_id)},
+                    fetch=False,
+                )
+            _load_live_swipes.clear()
+        except Exception:
+            pass
+        if "live_swipes_fallback" in st.session_state:
+            if actor_role == "job_seeker" and candidate_id:
+                st.session_state["live_swipes_fallback"] = [
+                    r for r in st.session_state["live_swipes_fallback"]
+                    if not (r["actor_role"] == "job_seeker" and str(r["candidate_id"]) == str(candidate_id))
+                ]
+            elif actor_role == "recruiter" and job_id:
+                st.session_state["live_swipes_fallback"] = [
+                    r for r in st.session_state["live_swipes_fallback"]
+                    if not (r["actor_role"] == "recruiter" and str(r["job_id"]) == str(job_id))
+                ]
     else:
-        load_swipes()
+        records = _ensure_demo_swipes()
         if actor_role == "job_seeker" and candidate_id:
             st.session_state["demo_swipes"] = [
-                r for r in st.session_state["demo_swipes"]
-                if not (r["actor_role"] == "job_seeker" and r["candidate_id"] == candidate_id)
+                r for r in records
+                if not (r["actor_role"] == "job_seeker" and str(r["candidate_id"]) == str(candidate_id))
             ]
         elif actor_role == "recruiter" and job_id:
             st.session_state["demo_swipes"] = [
-                r for r in st.session_state["demo_swipes"]
-                if not (r["actor_role"] == "recruiter" and r["job_id"] == job_id)
+                r for r in records
+                if not (r["actor_role"] == "recruiter" and str(r["job_id"]) == str(job_id))
             ]

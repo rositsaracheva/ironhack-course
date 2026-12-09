@@ -29,6 +29,9 @@ STUDY_NOTEBOOK/
 # Local AI Assistant Rules (do not commit)
 GEMINI.md
 
+# Personal CV / Resume files (keep private, never commit to GitHub)
+CV/
+
 # dbt build artifacts & local logs
 **/target/
 **/dbt_packages/
